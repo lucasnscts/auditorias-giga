@@ -9,13 +9,23 @@
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f172a">
     <link rel="apple-touch-icon" href="./icone.png">
-
     <script>
         if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
+            window.addEventListener('load', function() {
                 navigator.serviceWorker.register('./sw.js');
             });
         }
+    </script>
+
+    <!-- Detector silencioso: só aparece se houver erro de execução ou corte na colagem -->
+    <script>
+        window.addEventListener('error', function(e) {
+            var bar = document.getElementById('fatal-error-banner');
+            if (bar) {
+                bar.style.display = 'block';
+                bar.textContent = 'Erro detectado: ' + (e.message || 'desconhecido') + ' (linha ' + (e.lineno || '?') + ')';
+            }
+        });
     </script>
 
     <!-- Tailwind CSS CDN -->
@@ -25,29 +35,33 @@
     <!-- html2pdf.js for PDF Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     
-    <!-- FIREBASE SDKS (Substituindo o Supabase) -->
+    <!-- FIREBASE SDKS -->
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
 
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        industrial: {
-                            50: '#f8fafc',
-                            100: '#f1f5f9',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
-                            800: '#1e3a8a',
-                            900: '#0f172a'
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            industrial: {
+                                50: '#f8fafc',
+                                100: '#f1f5f9',
+                                600: '#2563eb',
+                                700: '#1d4ed8',
+                                800: '#1e3a8a',
+                                900: '#0f172a'
+                            }
                         }
                     }
                 }
-            }
+            };
         }
     </script>
     <style>
+        .hidden { display: none !important; }
+        button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
         .pdf-item-block {
             break-inside: avoid;
             page-break-inside: avoid;
@@ -58,11 +72,14 @@
 </head>
 <body class="bg-slate-100 text-slate-900 font-sans min-h-screen flex flex-col">
 
+    <!-- Barra de erro oculta (só aparece em caso de falha) -->
+    <div id="fatal-error-banner" style="display:none;" class="bg-rose-600 text-white text-xs font-bold px-4 py-2 text-center"></div>
+
     <!-- ==================== TELA INICIAL (ROTEADOR) ==================== -->
     <div id="view-home" class="flex-grow flex flex-col items-center justify-center p-6 fade-in">
-        <div class="max-w-4xl w-full space-y-8 text-center">
+        <div class="max-w-5xl w-full space-y-8 text-center">
             
-            <div class="space-y-4 mb-12">
+            <div class="space-y-4 mb-10">
                 <div class="w-24 h-24 bg-slate-900 text-blue-400 rounded-3xl flex items-center justify-center mx-auto shadow-xl border-4 border-slate-800">
                     <i class="fa-solid fa-cogs text-5xl"></i>
                 </div>
@@ -74,29 +91,37 @@
                 </h2>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-                <button onclick="openApp(1)" class="group bg-white rounded-2xl p-6 shadow-md hover:shadow-2xl transition-all border-b-4 border-blue-600 text-left flex flex-col items-center text-center">
-                    <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
+                <button type="button" onclick="openApp(1)" class="cursor-pointer group bg-white rounded-2xl p-6 shadow-md hover:shadow-2xl active:scale-95 transition-all border-b-4 border-blue-600 text-left flex flex-col items-center text-center">
+                    <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform pointer-events-none">
                         <i class="fa-solid fa-broom"></i>
                     </div>
-                    <h3 class="text-xl font-bold text-slate-800">PASSO 1</h3>
-                    <p class="text-sm text-slate-500 mt-2">Limpeza Inicial, Inspeção e Identificação de Anomalias.</p>
+                    <h3 class="text-xl font-bold text-slate-800 pointer-events-none">PASSO 1</h3>
+                    <p class="text-sm text-slate-500 mt-2 pointer-events-none">Limpeza Inicial, Inspeção e Identificação de Anomalias.</p>
                 </button>
 
-                <button onclick="openApp(2)" class="group bg-white rounded-2xl p-6 shadow-md hover:shadow-2xl transition-all border-b-4 border-emerald-600 text-left flex flex-col items-center text-center">
-                    <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">
+                <button type="button" onclick="openApp(2)" class="cursor-pointer group bg-white rounded-2xl p-6 shadow-md hover:shadow-2xl active:scale-95 transition-all border-b-4 border-emerald-600 text-left flex flex-col items-center text-center">
+                    <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform pointer-events-none">
                         <i class="fa-solid fa-magnifying-glass-chart"></i>
                     </div>
-                    <h3 class="text-xl font-bold text-slate-800">PASSO 2</h3>
-                    <p class="text-sm text-slate-500 mt-2">Fontes de Sujeira e Locais de Difícil Acesso (FS/LDA).</p>
+                    <h3 class="text-xl font-bold text-slate-800 pointer-events-none">PASSO 2</h3>
+                    <p class="text-sm text-slate-500 mt-2 pointer-events-none">Fontes de Sujeira e Locais de Difícil Acesso (FS/LDA).</p>
                 </button>
 
-                <button onclick="openApp(3)" class="group bg-white rounded-2xl p-6 shadow-md hover:shadow-2xl transition-all border-b-4 border-orange-600 text-left flex flex-col items-center text-center">
-                    <div class="w-16 h-16 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">
+                <button type="button" onclick="openApp(3)" class="cursor-pointer group bg-white rounded-2xl p-6 shadow-md hover:shadow-2xl active:scale-95 transition-all border-b-4 border-orange-600 text-left flex flex-col items-center text-center">
+                    <div class="w-16 h-16 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform pointer-events-none">
                         <i class="fa-solid fa-file-signature"></i>
                     </div>
-                    <h3 class="text-xl font-bold text-slate-800">PASSO 3</h3>
-                    <p class="text-sm text-slate-500 mt-2">Padrões Provisórios de Limpeza e Lubrificação.</p>
+                    <h3 class="text-xl font-bold text-slate-800 pointer-events-none">PASSO 3</h3>
+                    <p class="text-sm text-slate-500 mt-2 pointer-events-none">Padrões Provisórios de Limpeza e Lubrificação.</p>
+                </button>
+
+                <button type="button" onclick="openApp('5S')" class="cursor-pointer group bg-white rounded-2xl p-6 shadow-md hover:shadow-2xl active:scale-95 transition-all border-b-4 border-purple-600 text-left flex flex-col items-center text-center">
+                    <div class="w-16 h-16 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform pointer-events-none">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 pointer-events-none">AUDITORIA 5S</h3>
+                    <p class="text-sm text-slate-500 mt-2 pointer-events-none">Avaliação dos 5 Sensos, Criticidade e Padrão Visual.</p>
                 </button>
             </div>
         </div>
@@ -108,7 +133,7 @@
         <header id="app-header" class="bg-slate-900 text-white shadow-md sticky top-0 z-50 transition-colors">
             <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col sm:flex-row justify-between items-center gap-3">
                 <div class="flex items-center space-x-3">
-                    <button onclick="closeApp()" class="mr-2 text-slate-400 hover:text-white transition-colors" title="Voltar ao Início">
+                    <button type="button" onclick="closeApp()" class="mr-2 text-slate-400 hover:text-white transition-colors p-1" title="Voltar ao Início">
                         <i class="fa-solid fa-arrow-left text-xl"></i>
                     </button>
                     <div id="app-icon-container" class="bg-slate-800 p-2.5 rounded-lg border flex items-center justify-center">
@@ -120,10 +145,10 @@
                     </div>
                 </div>
                 <div class="flex bg-black/20 p-1 rounded-lg border border-white/10">
-                    <button onclick="switchTab('audit')" id="tab-btn-audit" class="px-4 py-2 text-sm font-semibold rounded-md transition-all text-white shadow bg-white/20">
+                    <button type="button" onclick="switchTab('audit')" id="tab-btn-audit" class="px-4 py-2 text-sm font-semibold rounded-md transition-all text-white shadow bg-white/20">
                         <i class="fa-solid fa-pen-to-square mr-2"></i> Realizar Auditoria
                     </button>
-                    <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="px-4 py-2 text-sm font-semibold rounded-md transition-all text-white/60 hover:text-white">
+                    <button type="button" onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="px-4 py-2 text-sm font-semibold rounded-md transition-all text-white/60 hover:text-white">
                         <i class="fa-solid fa-chart-pie mr-2"></i> Dashboard
                     </button>
                 </div>
@@ -160,9 +185,11 @@
                                     <option value="LAMBRIL 01">LAMBRIL 01</option><option value="LAMBRIL 02">LAMBRIL 02</option><option value="LAMBRIL 03">LAMBRIL 03</option><option value="LAMBRIL 04">LAMBRIL 04</option>
                                 </select>
                             </div>
-                            <div>
+
+                            <!-- Campo exclusivo Passos 1, 2 e 3 -->
+                            <div id="field-audit-number-wrap">
                                 <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Número da Auditoria *</label>
-                                <select id="audit-number" onchange="updateTargetScoreInfo()" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:outline-none focus:ring-blue-500 bg-white">
+                                <select id="audit-number" onchange="updateTargetScoreInfo()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:outline-none focus:ring-blue-500 bg-white">
                                     <option value="1">1ª Auditoria</option>
                                     <option value="2">2ª Auditoria</option>
                                     <option value="3">3ª Auditoria</option>
@@ -171,31 +198,98 @@
                                     <option value="6">6ª Auditoria ou mais</option>
                                 </select>
                             </div>
+
+                            <!-- Campo exclusivo 5S: Responsável pela Área -->
+                            <div id="field-5s-resp-wrap" class="hidden">
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Responsável pela Área *</label>
+                                <input type="text" id="audit-5s-resp" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:outline-none focus:ring-purple-500" placeholder="Coordenador, Gerente ou Diretor">
+                            </div>
+
                             <div>
                                 <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Data e Hora</label>
                                 <input type="text" id="audit-datetime" readonly class="w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-700">
                             </div>
                         </div>
 
+                        <!-- Campo extra exclusivo do 5S: Demais Membros -->
+                        <div id="fields-5s-extra" class="hidden space-y-4 pt-3 border-t border-slate-100">
+                            <div class="bg-purple-50/60 border border-purple-200 rounded-xl p-4 space-y-3">
+                                <div class="flex flex-wrap justify-between items-center gap-2">
+                                    <div>
+                                        <h3 class="text-xs font-bold uppercase text-purple-900">Demais Membros da Auditoria</h3>
+                                        <p class="text-[11px] text-purple-700">Auditores, Supervisores e Padrinhos do Equipamento</p>
+                                    </div>
+                                    <button type="button" onclick="add5SMemberRow()" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition-all flex items-center space-x-1">
+                                        <i class="fa-solid fa-user-plus"></i><span>Adicionar Membro</span>
+                                    </button>
+                                </div>
+                                <div id="members-5s-container" class="space-y-2"></div>
+                            </div>
+                        </div>
+
+                        <!-- Barra de referência Passos 1, 2 e 3 -->
                         <div id="target-info-card" class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-800 flex flex-wrap justify-between items-center gap-2 mt-4">
                             <div><strong class="font-bold">Alvo de Pontos:</strong> <span id="lbl-target-pts">55</span> pts</div>
                             <div><strong class="font-bold">Alvo de Rendimento:</strong> <span id="lbl-target-yield">85</span>%</div>
                             <div class="text-slate-500">Total Geral Máximo: 100 pts</div>
+                        </div>
+
+                        <!-- Barra de referência 5S -->
+                        <div id="target-info-card-5s" class="hidden bg-purple-50 border border-purple-200 rounded-lg p-3 text-xs text-purple-950 space-y-2 mt-4">
+                            <div class="flex flex-wrap justify-between items-center gap-2">
+                                <div><strong class="font-bold">Pontuação Alvo 5S:</strong> <span class="text-purple-700 font-black">90%</span></div>
+                                <div><strong class="font-bold">Pesos:</strong> <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">ALTO (×5 = 25 pts)</span> <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">MÉDIO (×3 = 15 pts)</span></div>
+                                <div class="text-purple-700 font-semibold">Total Máximo: 325 pts</div>
+                            </div>
+                            <div class="flex flex-wrap gap-3 pt-1 border-t border-purple-200/70 text-[11px]">
+                                <span><strong class="text-emerald-700">5 pts:</strong> Totalmente Atendido</span>
+                                <span><strong class="text-amber-700">3 pts:</strong> Parcialmente Atendido</span>
+                                <span><strong class="text-rose-700">0 pts:</strong> Não Atendido</span>
+                            </div>
                         </div>
                     </form>
                 </div>
 
                 <div id="questionnaire-container" class="space-y-6"></div>
 
+                <!-- Resumo Geral Exclusivo do 5S -->
+                <div id="summary-5s-container" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+                    <h2 class="text-lg font-bold text-purple-900 flex items-center border-b border-purple-100 pb-2">
+                        <i class="fa-solid fa-clipboard-list mr-2 text-purple-600"></i> Resumo Geral do Relatório de Auditoria da Área
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-rose-700 mb-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Não Conformidades</label>
+                            <textarea id="s5-nao-conformidades" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500 outline-none" placeholder="Descreva as principais não conformidades encontradas..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1"><i class="fa-solid fa-comment-dots mr-1"></i> Observações</label>
+                            <textarea id="s5-observacoes" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500 outline-none" placeholder="Observações gerais da auditoria..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-blue-700 mb-1"><i class="fa-solid fa-lightbulb mr-1"></i> Sugestões</label>
+                            <textarea id="s5-sugestoes" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500 outline-none" placeholder="Sugestões de melhoria para a área..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-emerald-700 mb-1"><i class="fa-solid fa-star mr-1"></i> Pontos Fortes</label>
+                            <textarea id="s5-pontos-fortes" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500 outline-none" placeholder="Destaque os pontos positivos observados..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-lg sticky bottom-4 z-40 flex flex-col sm:flex-row justify-between items-center gap-4">
                     <div class="flex items-center space-x-6 text-sm">
                         <div>
                             <span class="text-slate-500 block text-xs">Pontuação Obtida:</span>
-                            <span id="live-total-score" class="text-2xl font-black text-slate-800">0</span> <span class="text-slate-400">/ 100</span>
+                            <span id="live-total-score" class="text-2xl font-black text-slate-800">0</span> <span id="live-max-score" class="text-slate-400">/ 100</span>
                         </div>
                         <div>
-                            <span class="text-slate-500 block text-xs">Rend. Calculado:</span>
+                            <span id="live-yield-label" class="text-slate-500 block text-xs">Rend. Calculado:</span>
                             <span id="live-yield-score" class="text-2xl font-black text-slate-600">0%</span>
+                        </div>
+                        <div id="live-5s-progress-wrap" class="hidden">
+                            <span class="text-slate-500 block text-xs">Itens Avaliados:</span>
+                            <span id="live-5s-progress" class="text-lg font-bold text-purple-700">0 / 15</span>
                         </div>
                     </div>
                     <div class="flex items-center space-x-2 w-full sm:w-auto">
@@ -248,7 +342,7 @@
                         <h3 id="kpi-avg-yield" class="text-2xl font-black text-slate-700 mt-1">0%</h3>
                     </div>
                     <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
-                        <span class="text-xs font-bold uppercase text-slate-500">Taxa Sucesso (≥85%)</span>
+                        <span id="kpi-success-label" class="text-xs font-bold uppercase text-slate-500">Taxa Sucesso (≥85%)</span>
                         <h3 id="kpi-success-rate" class="text-2xl font-black text-emerald-600 mt-1">0%</h3>
                     </div>
                 </div>
@@ -264,7 +358,7 @@
                                 <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs uppercase">
                                     <th class="p-3">Data / Hora</th>
                                     <th class="p-3">Linha</th>
-                                    <th class="p-3">Auditoria #</th>
+                                    <th id="th-col-3" class="p-3">Auditoria #</th>
                                     <th class="p-3">Auditor</th>
                                     <th class="p-3">Pontuação / Alvo</th>
                                     <th class="p-3">Rendimento</th>
@@ -285,19 +379,19 @@
         <div class="bg-white rounded-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl flex flex-col">
             <div id="modal-header" class="p-4 bg-slate-900 text-white flex justify-between items-center sticky top-0 z-10">
                 <h3 class="font-bold text-base"><i class="fa-solid fa-file-lines mr-2"></i> Detalhes da Auditoria</h3>
-                <button onclick="closeModal()" class="text-white/60 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" onclick="closeModal()" class="text-white/60 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div id="modal-content" class="p-6 space-y-6"></div>
             <div class="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between items-center gap-3 sticky bottom-0 z-10">
                 <div class="flex items-center space-x-2 flex-wrap gap-y-2">
                     <span class="text-xs font-bold uppercase text-slate-500 mr-1"><i class="fa-solid fa-share-nodes mr-1"></i> Compartilhar:</span>
-                    <button onclick="shareWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-2 rounded-lg text-xs transition-all flex items-center space-x-1.5"><i class="fa-brands fa-whatsapp text-sm"></i><span>WhatsApp</span></button>
-                    <button onclick="sharePDFFile()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-2 rounded-lg text-xs transition-all flex items-center space-x-1.5"><i class="fa-solid fa-share-nodes text-xs"></i><span>Compartilhar PDF</span></button>
-                    <button onclick="copyTextReport()" class="bg-slate-700 hover:bg-slate-800 text-white font-bold px-3 py-2 rounded-lg text-xs transition-all flex items-center space-x-1.5"><i class="fa-solid fa-copy text-xs"></i><span>Copiar</span></button>
+                    <button type="button" onclick="shareWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-2 rounded-lg text-xs transition-all flex items-center space-x-1.5"><i class="fa-brands fa-whatsapp text-sm"></i><span>WhatsApp</span></button>
+                    <button type="button" onclick="sharePDFFile()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-2 rounded-lg text-xs transition-all flex items-center space-x-1.5"><i class="fa-solid fa-share-nodes text-xs"></i><span>Compartilhar PDF</span></button>
+                    <button type="button" onclick="copyTextReport()" class="bg-slate-700 hover:bg-slate-800 text-white font-bold px-3 py-2 rounded-lg text-xs transition-all flex items-center space-x-1.5"><i class="fa-solid fa-copy text-xs"></i><span>Copiar</span></button>
                 </div>
                 <div class="flex items-center space-x-3">
-                    <button onclick="exportModalPDF()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2 rounded-lg text-sm transition-all flex items-center space-x-2"><i class="fa-solid fa-file-pdf"></i><span>Baixar PDF</span></button>
-                    <button onclick="closeModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-2 rounded-lg text-sm transition-all">Fechar</button>
+                    <button type="button" onclick="exportModalPDF()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2 rounded-lg text-sm transition-all flex items-center space-x-2"><i class="fa-solid fa-file-pdf"></i><span>Baixar PDF</span></button>
+                    <button type="button" onclick="closeModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-2 rounded-lg text-sm transition-all">Fechar</button>
                 </div>
             </div>
         </div>
@@ -311,37 +405,74 @@
             </div>
             <h3 class="font-bold text-base text-slate-900">Adicionar Evidência</h3>
             <div class="space-y-2 pt-2">
-                <button onclick="chooseImageSource('camera')" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center space-x-2 shadow transition-all"><i class="fa-solid fa-camera"></i><span>Tirar Foto</span></button>
-                <button onclick="chooseImageSource('gallery')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center space-x-2 border border-slate-300 transition-all"><i class="fa-solid fa-images"></i><span>Escolher da Galeria</span></button>
-                <button onclick="closeImageSourceModal()" class="w-full text-slate-400 hover:text-slate-600 text-xs font-semibold py-1 mt-2">Cancelar</button>
+                <button type="button" onclick="chooseImageSource('camera')" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center space-x-2 shadow transition-all"><i class="fa-solid fa-camera"></i><span>Tirar Foto</span></button>
+                <button type="button" onclick="chooseImageSource('gallery')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center space-x-2 border border-slate-300 transition-all"><i class="fa-solid fa-images"></i><span>Escolher da Galeria</span></button>
+                <button type="button" onclick="closeImageSourceModal()" class="w-full text-slate-400 hover:text-slate-600 text-xs font-semibold py-1 mt-2">Cancelar</button>
             </div>
         </div>
     </div>
 
     <!-- Scripts e Dados -->
     <script>
-        // ==========================================
-        // CONFIGURAÇÃO DO FIREBASE
-        // ==========================================
-        const firebaseConfig = {
-            apiKey: "AIzaSyDdczFH9ulFnkXRpaFcXV2zYJ5YJBh-bng",
-            authDomain: "auditorias-giga.firebaseapp.com",
-            projectId: "auditorias-giga",
-            storageBucket: "auditorias-giga.firebasestorage.app",
-            messagingSenderId: "754672057943",
-            appId: "1:754672057943:web:c06d9eeae758e8377d2d12"
+        var themeClasses = {
+            blue: {
+                header: "bg-blue-900 text-white shadow-md sticky top-0 z-50 transition-colors border-b-4 border-blue-600",
+                iconBox: "bg-blue-950 p-2.5 rounded-lg border border-blue-800 flex items-center justify-center",
+                iconText: "text-blue-400",
+                catHeader: "bg-blue-50 text-blue-900 px-5 py-3 font-bold text-sm border-b border-blue-200",
+                itemLabel: "text-blue-600",
+                ring: "focus:ring-blue-500",
+                modalHeader: "p-4 bg-blue-900 text-white flex justify-between items-center sticky top-0 z-10",
+                pdfBorder: "border-blue-500",
+                pdfText: "text-blue-600",
+                bar: "bg-blue-600"
+            },
+            emerald: {
+                header: "bg-emerald-900 text-white shadow-md sticky top-0 z-50 transition-colors border-b-4 border-emerald-600",
+                iconBox: "bg-emerald-950 p-2.5 rounded-lg border border-emerald-800 flex items-center justify-center",
+                iconText: "text-emerald-400",
+                catHeader: "bg-emerald-50 text-emerald-900 px-5 py-3 font-bold text-sm border-b border-emerald-200",
+                itemLabel: "text-emerald-600",
+                ring: "focus:ring-emerald-500",
+                modalHeader: "p-4 bg-emerald-900 text-white flex justify-between items-center sticky top-0 z-10",
+                pdfBorder: "border-emerald-500",
+                pdfText: "text-emerald-600",
+                bar: "bg-emerald-600"
+            },
+            orange: {
+                header: "bg-orange-900 text-white shadow-md sticky top-0 z-50 transition-colors border-b-4 border-orange-600",
+                iconBox: "bg-orange-950 p-2.5 rounded-lg border border-orange-800 flex items-center justify-center",
+                iconText: "text-orange-400",
+                catHeader: "bg-orange-50 text-orange-900 px-5 py-3 font-bold text-sm border-b border-orange-200",
+                itemLabel: "text-orange-600",
+                ring: "focus:ring-orange-500",
+                modalHeader: "p-4 bg-orange-900 text-white flex justify-between items-center sticky top-0 z-10",
+                pdfBorder: "border-orange-500",
+                pdfText: "text-orange-600",
+                bar: "bg-orange-600"
+            },
+            purple: {
+                header: "bg-purple-900 text-white shadow-md sticky top-0 z-50 transition-colors border-b-4 border-purple-600",
+                iconBox: "bg-purple-950 p-2.5 rounded-lg border border-purple-800 flex items-center justify-center",
+                iconText: "text-purple-400",
+                catHeader: "bg-purple-50 text-purple-900 px-5 py-3 font-bold text-sm border-b border-purple-200",
+                itemLabel: "text-purple-600",
+                ring: "focus:ring-purple-500",
+                modalHeader: "p-4 bg-purple-900 text-white flex justify-between items-center sticky top-0 z-10",
+                pdfBorder: "border-purple-500",
+                pdfText: "text-purple-600",
+                bar: "bg-purple-600"
+            }
         };
-        
-        // Inicializa o Firebase e o Firestore
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.firestore();
 
-        const auditData = {
+        var auditData = {
             1: {
                 title: "PASSO 1",
                 key: "giga_audits_p1",
                 color: "blue",
                 icon: "fa-broom",
+                targetYield: 85,
+                maxTotal: 100,
                 questions: [
                     { category: "Geral", items: [
                         { id: 1, text: "O tabelão segue o padrão e está atualizado", max: 2 },
@@ -379,6 +510,8 @@
                 key: "giga_audits_p2",
                 color: "emerald",
                 icon: "fa-magnifying-glass-chart",
+                targetYield: 85,
+                maxTotal: 100,
                 questions: [
                     { category: "Geral", items: [
                         { id: 1, text: "O tabelão segue o padrão e está atualizado", max: 2 },
@@ -418,69 +551,210 @@
                 key: "giga_audits_p3",
                 color: "orange",
                 icon: "fa-file-signature",
+                targetYield: 85,
+                maxTotal: 100,
                 questions: [
                     { category: "Geral", items: [
-                            { id: 1, text: "O tabelão segue o padrão e está atualizado", max: 2 },
-                            { id: 2, text: "O nível de OEE está atualizado (com as perdas)", max: 2 },
-                            { id: 3, text: "Existe uma lista com os objetivos a serem conseguidos com a GA e está atualizada", max: 2 },
-                            { id: 4, text: "Existe master plan e está atualizado", max: 2 },
-                            { id: 5, text: "Programa das reuniões e presença durante as reuniões", max: 2 }
+                        { id: 1, text: "O tabelão segue o padrão e está atualizado", max: 2 },
+                        { id: 2, text: "O nível de OEE está atualizado (com as perdas)", max: 2 },
+                        { id: 3, text: "Existe uma lista com os objetivos a serem conseguidos com a GA e está atualizada", max: 2 },
+                        { id: 4, text: "Existe master plan e está atualizado", max: 2 },
+                        { id: 5, text: "Programa das reuniões e presença durante as reuniões", max: 2 }
                     ]},
                     { category: "Passos Anteriores", items: [
-                            { id: 6, text: "O nível de limpeza e organização do posto de trabalho se mantém, assim como ferramentas e kit de limpeza", max: 4 },
-                            { id: 7, text: "O sistema de retirada de etiquetas continua sendo mantido", max: 2 },
-                            { id: 8, text: "O sistema de limpeza está sendo mantido", max: 2 },
-                            { id: 9, text: "O sistema de inspeção está sendo mantido", max: 2 }
+                        { id: 6, text: "O nível de limpeza e organização do posto de trabalho se mantém, assim como ferramentas e kit de limpeza", max: 4 },
+                        { id: 7, text: "O sistema de retirada de etiquetas continua sendo mantido", max: 2 },
+                        { id: 8, text: "O sistema de limpeza está sendo mantido", max: 2 },
+                        { id: 9, text: "O sistema de inspeção está sendo mantido", max: 2 }
                     ]},
                     { category: "Metodologia", items: [
-                            { id: 10, text: "Foram revisados os pontos de lubrificação no layout e na máquina", max: 8 },
-                            { id: 11, text: "O padrão provisório de lubrificação foi definido", max: 8 },
-                            { id: 12, text: "Foram revisados os lubrificantes e o fluxo de abastecimento da máquina", max: 3 },
-                            { id: 13, text: "Análise com ações implementadas para redução do número de pontos de lubrificação", max: 5 },
-                            { id: 14, text: "Análise com ações implementadas para redução do tempo de lubrificação", max: 5 },
-                            { id: 15, text: "Definição de kit de lubrificação completo. Está disponível, limpo e ordenado", max: 8 },
-                            { id: 16, text: "Os pontos de lubrificação são de fácil acesso e de fácil leitura, com uso de controles visuais", max: 5 },
-                            { id: 17, text: "Foi implantada a lubrificação por parte dos operadores, e está em uso", max: 8 }
+                        { id: 10, text: "Foram revisados os pontos de lubrificação no layout e na máquina", max: 8 },
+                        { id: 11, text: "O padrão provisório de lubrificação foi definido", max: 8 },
+                        { id: 12, text: "Foram revisados os lubrificantes e o fluxo de abastecimento da máquina", max: 3 },
+                        { id: 13, text: "Análise com ações implementadas para redução do número de pontos de lubrificação", max: 5 },
+                        { id: 14, text: "Análise com ações implementadas para redução do tempo de lubrificação", max: 5 },
+                        { id: 15, text: "Definição de kit de lubrificação completo. Está disponível, limpo e ordenado", max: 8 },
+                        { id: 16, text: "Os pontos de lubrificação são de fácil acesso e de fácil leitura, com uso de controles visuais", max: 5 },
+                        { id: 17, text: "Foi implantada a lubrificação por parte dos operadores, e está em uso", max: 8 }
                     ]},
                     { category: "Resultados", items: [
-                            { id: 18, text: "Há redução nos tempos de lubrificação, desde o início do terceiro passo", max: 5 },
-                            { id: 19, text: "Há elevação do nível de OEE, atingindo a meta esperada", max: 8 },
-                            { id: 20, text: "Registro de treinamento para as LUPs criadas pelo grupo", max: 4 },
-                            { id: 21, text: "O grupo produziu uma LUP para cada novo procedimento de lubrificação e de melhorias", max: 3 },
-                            { id: 22, text: "Envolvimento das pessoas no Grupo", max: 5 },
-                            { id: 23, text: "Treinamento do grupo de trabalho em lubrificação, com transferência de execução para os operadores", max: 3 },
-                            { id: 24, text: "O plano de ação para resolver os problemas listados na última auditoria foi implantado?", max: 2 }
+                        { id: 18, text: "Há redução nos tempos de lubrificação, desde o início do terceiro passo", max: 5 },
+                        { id: 19, text: "Há elevação do nível de OEE, atingindo a meta esperada", max: 8 },
+                        { id: 20, text: "Registro de treinamento para as LUPs criadas pelo grupo", max: 4 },
+                        { id: 21, text: "O grupo produziu uma LUP para cada novo procedimento de lubrificação e de melhorias", max: 3 },
+                        { id: 22, text: "Envolvimento das pessoas no Grupo", max: 5 },
+                        { id: 23, text: "Treinamento do grupo de trabalho em lubrificação, com transferência de execução para os operadores", max: 3 },
+                        { id: 24, text: "O plano de ação para resolver os problemas listados na última auditoria foi implantado?", max: 2 }
+                    ]}
+                ]
+            },
+            '5S': {
+                title: "5S",
+                key: "giga_audits_5s",
+                color: "purple",
+                icon: "fa-list-check",
+                targetYield: 90,
+                maxTotal: 325,
+                questions: [
+                    { category: "1S - Utilização (Seiri)", items: [
+                        { id: 1, text: "Existe processo padronizado de descarte por tipo de material? É de conhecimento dos membros? Está sendo cumprida?", criticidade: "ALTO", peso: 5, max: 25,
+                          metrics: { 5: "Existe e é cumprido", 3: "Existe e é parcialmente cumprido", 0: "Não existe" } },
+                        { id: 2, text: "Existe área de espera de decisão? É de conhecimento dos membros? Está sendo bem utilizada?", criticidade: "MÉDIO", peso: 3, max: 15,
+                          metrics: { 5: "Existe e é bem utilizada", 3: "Existe e é parcialmente utilizada", 0: "Não existe" } },
+                        { id: 3, text: "Existem materiais, equipamentos ou ferramentas que não são utilizados/úteis na operação da máquina?", criticidade: "MÉDIO", peso: 3, max: 15,
+                          metrics: { 5: "Não existem", 3: "Existem poucos", 0: "Existem muitos materiais inúteis" } }
+                    ]},
+                    { category: "2S - Organização (Seiton)", items: [
+                        { id: 4, text: "As áreas de trânsito estão demarcadas/sinalizadas e desobstruídas?", criticidade: "ALTO", peso: 5, max: 25,
+                          metrics: { 5: "Todas as áreas demarcadas", 3: "Existem algumas demarcações", 0: "Não existem" } },
+                        { id: 5, text: "As áreas de bancadas, carros e equipamentos fixos estão demarcadas?", criticidade: "ALTO", peso: 5, max: 25,
+                          metrics: { 5: "Todas as áreas demarcadas", 3: "Existem algumas demarcações", 0: "Não existem" } },
+                        { id: 6, text: "Todos os objetos ou itens estão acondicionados de forma e local adequados?", criticidade: "ALTO", peso: 5, max: 25,
+                          metrics: { 5: "Mais de 90% dos materiais nos locais adequados", 3: "Entre 70% e 90% nos locais", 0: "Abaixo de 70%" } },
+                        { id: 7, text: "As quantidades máxima e mínima de todos os materiais são indicadas? (limpeza, manutenção, operação, setup).", criticidade: "MÉDIO", peso: 3, max: 15,
+                          metrics: { 5: "Mais de 90% dos itens classificados", 3: "Entre 70% e 90% dos itens classificados", 0: "Abaixo de 70%" } },
+                        { id: 8, text: "Os arquivos e documentos estão organizados?", criticidade: "MÉDIO", peso: 3, max: 15,
+                          metrics: { 5: "Arquivos organizados e nos lugares", 3: "Arquivos fora do lugar destinado", 0: "Arquivos sem destino" } }
+                    ]},
+                    { category: "3S - Limpeza (Seiso)", items: [
+                        { id: 9, text: "As instalações elétricas/hidráulicas/civil estão em boas condições?", criticidade: "ALTO", peso: 5, max: 25,
+                          metrics: { 5: "Todos os pontos em boas condições", 3: "5 pontos ou menos em más condições", 0: "Mais de 5 pontos em más condições" } },
+                        { id: 10, text: "Os pisos, equipamentos e utensílios da área estão limpos sem resíduos, água, óleo, graxa entre outros?", criticidade: "ALTO", peso: 5, max: 25,
+                          metrics: { 5: "Todos os pisos, equipamentos e utensílios estão visivelmente limpos e livres de resíduos", 3: "Há alguns pontos com sujeira leve ou resíduos isolados", 0: "A maioria dos itens apresenta sujeira evidente ou acúmulo de resíduos" } }
+                    ]},
+                    { category: "4S - Padronização (Seiketsu)", items: [
+                        { id: 11, text: "As ideias de melhorias estão sendo postas em prática e estão sendo acompanhadas? As ações estão descritas no plano de ação?", criticidade: "ALTO", peso: 5, max: 25,
+                          metrics: { 5: "Todas as ideias estão sendo implantadas e possuem acompanhamento contínuo", 3: "Algumas ideias foram colocadas em prática, mas sem acompanhamento consistente", 0: "Não há evidências de implementação ou acompanhamento das ideias de melhoria" } },
+                        { id: 12, text: "Os colaboradores estão utilizando EPIs e fardamentos em adequado estado de conservação e limpeza?", criticidade: "ALTO", peso: 5, max: 25,
+                          metrics: { 5: "Todos os colaboradores estão com EPIs e fardamentos em estado de conservação adequado", 3: "Parte dos colaboradores (1 ou 2) estão com EPIs e fardamentos em estado de conservação adequado", 0: "Nenhum colaborador está com EPIs e fardamentos em estado de conservação adequado" } },
+                        { id: 13, text: "A ficha de padrão visual está posicionada na porta dos armários, bancadas, móveis em geral? As condições estão mantidas conforme padrão?", criticidade: "ALTO", peso: 5, max: 25,
+                          metrics: { 5: "Todas as fichas estão corretamente posicionadas nos locais indicados", 3: "Algumas fichas estão posicionadas, mas há ausências ou posicionamento inadequado", 0: "Não há fichas de padrão visual visíveis nos locais indicados" } }
+                    ]},
+                    { category: "5S - Disciplina (Shitsuke)", items: [
+                        { id: 14, text: "Todos os colaboradores da área foram treinados na metodologia 5S?", criticidade: "ALTO", peso: 5, max: 25,
+                          metrics: { 5: "Todos os colaboradores foram treinados", 3: "Parte dos colaboradores foi treinada", 0: "Nenhum colaborador foi treinado" } },
+                        { id: 15, text: "Os controles visuais são de conhecimento de todos? (caso aplicável)", criticidade: "MÉDIO", peso: 3, max: 15,
+                          metrics: { 5: "Todos conhecem e utilizam os controles visuais", 3: "Alguns conhecem, mas há falhas na aplicação", 0: "Ninguém conhece ou utiliza os controles visuais" } }
                     ]}
                 ]
             }
         };
 
-        const targetPointsMaps = {
+        var targetPointsMaps = {
             1: { 1: 55, 2: 65, 3: 75, 4: 85, 5: 100, 6: 100 },
             2: { 1: 55, 2: 65, 3: 75, 4: 85, 5: 100, 6: 100 },
             3: { 1: 55, 2: 65, 3: 75, 4: 85, 5: 100, 6: 100 }
         };
 
-        let currentPass = 1;
-        let activeImageItemId = null;
-        let currentModalAudit = null;
-        let currentModalPass = 1;
+        var currentPass = 1;
+        var activeImageItemId = null;
+        var currentModalAudit = null;
+        var currentModalPass = 1;
+        var db = null;
+        var memOfflineAudits = [];
 
-        // ==========================================
-        // LÓGICA DE SINCRONIZAÇÃO OFFLINE
-        // ==========================================
+        var firebaseConfig = {
+            apiKey: "AIzaSyDdczFH9u1FnkXRpaFcXV2zYJ5YJBh-bng",
+            authDomain: "auditorias-giga.firebaseapp.com",
+            projectId: "auditorias-giga",
+            storageBucket: "auditorias-giga.firebasestorage.app",
+            messagingSenderId: "754672057943",
+            appId: "1:754672057943:web:c06d9eeae758e8377d2d12"
+        };
+
+        function initFirebaseSafe() {
+            try {
+                if (typeof firebase !== 'undefined') {
+                    if (!firebase.apps || firebase.apps.length === 0) {
+                        firebase.initializeApp(firebaseConfig);
+                    }
+                    db = firebase.firestore();
+                }
+            } catch (err) {
+                console.error("Aviso Firebase:", err);
+                db = null;
+            }
+        }
+        initFirebaseSafe();
+
+        function safeGetOfflineAudits() {
+            try {
+                var raw = window.localStorage.getItem('giga_offline_audits');
+                var parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return memOfflineAudits.slice();
+            }
+        }
+
+        function safeSetOfflineAudits(list) {
+            memOfflineAudits = Array.isArray(list) ? list.slice() : [];
+            try {
+                window.localStorage.setItem('giga_offline_audits', JSON.stringify(memOfflineAudits));
+            } catch (e) {
+                console.warn("localStorage indisponível; mantendo em memória.");
+            }
+        }
+
+        function setHidden(id, shouldHide, displayWhenVisible) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            if (shouldHide) {
+                el.classList.add("hidden");
+                el.style.display = "none";
+            } else {
+                el.classList.remove("hidden");
+                el.style.display = displayWhenVisible || "";
+            }
+        }
+
+        function is5S(passVal) {
+            return String(passVal) === '5S';
+        }
+
+        function formatPct(val, passVal) {
+            var num = parseFloat(val) || 0;
+            if (is5S(passVal)) {
+                return num.toFixed(2).replace('.', ',') + '%';
+            }
+            return Math.round(num) + '%';
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getOrderedCategories(passVal, catScoresObj) {
+            var config = auditData[passVal];
+            var definedOrder = config ? config.questions.map(function(g) { return g.category; }) : [];
+            var existingKeys = Object.keys(catScoresObj || {});
+            var ordered = definedOrder.filter(function(cat) { return existingKeys.indexOf(cat) !== -1; });
+            var extras = existingKeys
+                .filter(function(cat) { return ordered.indexOf(cat) === -1; })
+                .sort(function(a, b) { return a.localeCompare(b, 'pt-BR', { numeric: true }); });
+            return ordered.concat(extras);
+        }
+
         async function syncOfflineAudits() {
-            if (!navigator.onLine) return; 
-            
-            let offlineList = JSON.parse(localStorage.getItem('giga_offline_audits') || '[]');
+            if (!navigator.onLine) return;
+            if (!db) initFirebaseSafe();
+            if (!db) return;
+
+            var offlineList = safeGetOfflineAudits();
             if (offlineList.length === 0) return;
 
-            let remaining = [];
-            let syncedCount = 0;
+            var remaining = [];
+            var syncedCount = 0;
 
-            for (let audit of offlineList) {
-                let tempPayload = { ...audit };
-                delete tempPayload.id; 
+            for (var i = 0; i < offlineList.length; i++) {
+                var audit = offlineList[i];
+                var tempPayload = Object.assign({}, audit);
+                delete tempPayload.id;
 
                 try {
                     await db.collection('auditorias_giga').add(tempPayload);
@@ -490,161 +764,370 @@
                 }
             }
 
-            localStorage.setItem('giga_offline_audits', JSON.stringify(remaining));
-            
+            safeSetOfflineAudits(remaining);
+
             if (syncedCount > 0) {
-                if (!document.getElementById('tab-dashboard').classList.contains('hidden')) {
-                    renderDashboard(); 
+                var dashEl = document.getElementById('tab-dashboard');
+                if (dashEl && !dashEl.classList.contains('hidden')) {
+                    renderDashboard();
                 }
-                alert(`${syncedCount} auditoria(s) salva(s) offline foram sincronizada(s) com a nuvem do Firebase!`);
+                alert(syncedCount + " auditoria(s) salva(s) offline foram sincronizada(s) com a nuvem do Firebase!");
             }
         }
 
         window.addEventListener('online', syncOfflineAudits);
-        window.addEventListener('load', syncOfflineAudits);
-
+        window.addEventListener('load', function() {
+            updateDateTime();
+            syncOfflineAudits();
+        });
 
         setInterval(updateDateTime, 1000);
 
         function updateDateTime() {
-            const el = document.getElementById("audit-datetime");
-            if(el && !document.getElementById("edit-audit-id").value) el.value = new Date().toLocaleString("pt-BR");
+            var el = document.getElementById("audit-datetime");
+            var editEl = document.getElementById("edit-audit-id");
+            if (el && (!editEl || !editEl.value)) {
+                el.value = new Date().toLocaleString("pt-BR");
+            }
+        }
+
+        function add5SMemberRow(mat, nome, cargo) {
+            mat = mat || '';
+            nome = nome || '';
+            cargo = cargo || '';
+            var container = document.getElementById("members-5s-container");
+            if (!container) return;
+            var row = document.createElement("div");
+            row.className = "member-5s-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2 rounded-lg border border-purple-100";
+            row.innerHTML =
+                '<div class="sm:col-span-3">' +
+                    '<input type="text" class="m-mat w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-purple-500 outline-none" placeholder="Matrícula (Ex: 10913)" value="' + escapeHtml(mat) + '">' +
+                '</div>' +
+                '<div class="sm:col-span-4">' +
+                    '<input type="text" class="m-nome w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-purple-500 outline-none" placeholder="Nome completo" value="' + escapeHtml(nome) + '">' +
+                '</div>' +
+                '<div class="sm:col-span-4">' +
+                    '<input type="text" class="m-cargo w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-purple-500 outline-none" placeholder="Cargo (Ex: Operador de Máquina)" value="' + escapeHtml(cargo) + '">' +
+                '</div>' +
+                '<div class="sm:col-span-1 text-right">' +
+                    '<button type="button" onclick="this.parentNode.parentNode.remove()" class="text-rose-500 hover:text-rose-700 px-2 py-1 text-xs" title="Remover membro">' +
+                        '<i class="fa-solid fa-trash"></i>' +
+                    '</button>' +
+                '</div>';
+            container.appendChild(row);
+        }
+
+        function get5SMembers() {
+            var rows = document.querySelectorAll("#members-5s-container .member-5s-row");
+            var members = [];
+            rows.forEach(function(r) {
+                var mat = r.querySelector(".m-mat").value.trim();
+                var nome = r.querySelector(".m-nome").value.trim();
+                var cargo = r.querySelector(".m-cargo").value.trim();
+                if (mat || nome || cargo) {
+                    members.push({ mat: mat, nome: nome, cargo: cargo });
+                }
+            });
+            return members;
         }
 
         function openApp(passNumber) {
-            currentPass = passNumber;
-            const config = auditData[currentPass];
+            try {
+                currentPass = passNumber;
+                var config = auditData[currentPass];
+                if (!config) return;
 
-            document.getElementById("app-title").innerText = `Auditoria GIGA - ${config.title}`;
-            document.getElementById("app-header").className = `bg-${config.color}-900 text-white shadow-md sticky top-0 z-50 transition-colors border-b-4 border-${config.color}-600`;
-            
-            const iconContainer = document.getElementById("app-icon-container");
-            iconContainer.className = `bg-${config.color}-950 p-2.5 rounded-lg border border-${config.color}-800 flex items-center justify-center`;
-            document.getElementById("app-icon").className = `fa-solid ${config.icon} text-xl text-${config.color}-400`;
+                var theme = themeClasses[config.color] || themeClasses.blue;
+                var mode5S = is5S(currentPass);
 
-            document.getElementById("view-home").classList.add("hidden");
-            document.getElementById("view-app").classList.remove("hidden");
-            document.getElementById("view-app").classList.add("flex");
+                document.getElementById("app-title").innerText = mode5S ? "Auditoria 5S - GIGA" : ("Auditoria GIGA - " + config.title);
+                document.getElementById("app-header").className = theme.header;
+                document.getElementById("app-icon-container").className = theme.iconBox;
+                document.getElementById("app-icon").className = "fa-solid " + config.icon + " text-xl " + theme.iconText;
 
-            renderQuestionnaire();
-            updateTargetScoreInfo();
-            switchTab('audit');
-            renderDashboard();
+                setHidden("field-audit-number-wrap", mode5S);
+                setHidden("target-info-card", mode5S);
+                setHidden("field-5s-resp-wrap", !mode5S);
+                setHidden("fields-5s-extra", !mode5S);
+                setHidden("target-info-card-5s", !mode5S);
+                setHidden("summary-5s-container", !mode5S);
+                setHidden("live-5s-progress-wrap", !mode5S);
+
+                document.getElementById("live-max-score").innerText = "/ " + config.maxTotal;
+                document.getElementById("live-yield-label").innerText = mode5S ? "Resultado Final 5S:" : "Rend. Calculado:";
+                document.getElementById("kpi-success-label").innerText = "Taxa Sucesso (≥" + config.targetYield + "%)";
+                document.getElementById("th-col-3").innerText = mode5S ? "Responsável" : "Auditoria #";
+
+                if (mode5S && document.querySelectorAll("#members-5s-container .member-5s-row").length === 0) {
+                    add5SMemberRow();
+                }
+
+                setHidden("view-home", true);
+                setHidden("view-app", false, "flex");
+
+                updateDateTime();
+                renderQuestionnaire();
+                updateTargetScoreInfo();
+                switchTab('audit');
+
+                window.scrollTo(0, 0);
+            } catch (err) {
+                alert("Erro ao abrir o formulário: " + err.message);
+            }
         }
 
         function closeApp() {
             cancelEdit();
-            document.getElementById("view-app").classList.add("hidden");
-            document.getElementById("view-app").classList.remove("flex");
-            document.getElementById("view-home").classList.remove("hidden");
+            setHidden("view-app", true);
+            setHidden("view-home", false, "flex");
+            window.scrollTo(0, 0);
         }
 
         function switchTab(tabName) {
-            const auditSec = document.getElementById("tab-audit");
-            const dashSec = document.getElementById("tab-dashboard");
-            const btnAudit = document.getElementById("tab-btn-audit");
-            const btnDash = document.getElementById("tab-btn-dashboard");
+            var btnAudit = document.getElementById("tab-btn-audit");
+            var btnDash = document.getElementById("tab-btn-dashboard");
 
             if (tabName === 'audit') {
-                auditSec.classList.remove("hidden"); dashSec.classList.add("hidden");
+                setHidden("tab-audit", false, "block");
+                setHidden("tab-dashboard", true);
                 btnAudit.className = "px-4 py-2 text-sm font-semibold rounded-md transition-all text-white shadow bg-white/20";
                 btnDash.className = "px-4 py-2 text-sm font-semibold rounded-md transition-all text-white/60 hover:text-white bg-transparent";
             } else {
-                auditSec.classList.add("hidden"); dashSec.classList.remove("hidden");
+                setHidden("tab-audit", true);
+                setHidden("tab-dashboard", false, "block");
                 btnDash.className = "px-4 py-2 text-sm font-semibold rounded-md transition-all text-white shadow bg-white/20";
                 btnAudit.className = "px-4 py-2 text-sm font-semibold rounded-md transition-all text-white/60 hover:text-white bg-transparent";
                 renderDashboard();
             }
+            window.scrollTo(0, 0);
         }
 
         function renderQuestionnaire() {
-            const container = document.getElementById("questionnaire-container");
-            const color = auditData[currentPass].color;
-            let html = "";
+            var container = document.getElementById("questionnaire-container");
+            var config = auditData[currentPass];
+            var theme = themeClasses[config.color] || themeClasses.blue;
+            var mode5S = is5S(currentPass);
+            var html = "";
 
-            auditData[currentPass].questions.forEach(group => {
-                html += `
-                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mb-6">
-                        <div class="bg-${color}-50 text-${color}-900 px-5 py-3 font-bold text-sm border-b border-${color}-200">
-                            Categoria: ${group.category}
-                        </div>
-                        <div class="divide-y divide-slate-100">
-                `;
-                group.items.forEach(item => {
-                    html += `
-                        <div class="p-4 flex flex-col md:flex-row gap-4 justify-between items-start md:items-center hover:bg-slate-50">
-                            <div class="flex-grow">
-                                <span class="text-xs font-bold text-${color}-600 block mb-1">Item ${item.id} (Máx: ${item.max} pts)</span>
-                                <p class="text-sm font-medium text-slate-900">${item.text}</p>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-3">
-                                <div class="flex items-center space-x-2">
-                                    <input type="number" min="0" max="${item.max}" value="0" id="score-${item.id}" oninput="calcLive();" class="w-20 rounded-xl border border-slate-300 px-3 py-2 text-center font-bold text-base focus:ring-2 focus:ring-${color}-500 outline-none shadow-sm">
-                                    <span class="text-sm text-slate-500 font-medium">/ ${item.max}</span>
-                                </div>
-                                <input type="text" id="obs-${item.id}" placeholder="Observações..." class="w-full sm:w-56 rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-${color}-500 shadow-sm">
-                                <button type="button" onclick="openImageModal(${item.id})" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 flex items-center space-x-1 shadow-sm">
-                                    <i class="fa-solid fa-camera"></i> <span id="img-lbl-${item.id}">Foto</span>
-                                </button>
-                                <input type="file" accept="image/*" id="cam-${item.id}" capture="environment" class="hidden" onchange="attachImg(${item.id}, this)">
-                                <input type="file" accept="image/*" id="gal-${item.id}" class="hidden" onchange="attachImg(${item.id}, this)">
-                                <input type="hidden" id="img-data-${item.id}">
-                            </div>
-                        </div>`;
+            if (mode5S) {
+                auditData['5S'].questions.forEach(function(group) {
+                    html +=
+                        '<div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mb-6">' +
+                            '<div class="bg-purple-50 text-purple-900 px-5 py-3 font-bold text-sm border-b border-purple-200 flex justify-between items-center">' +
+                                '<span>' + group.category + '</span>' +
+                                '<span class="text-xs font-semibold text-purple-700">' + group.items.length + ' itens</span>' +
+                            '</div>' +
+                            '<div class="divide-y divide-slate-200">';
+
+                    group.items.forEach(function(item) {
+                        var critBadge = item.criticidade === "ALTO"
+                            ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200">ALTO • Peso ' + item.peso + '</span>'
+                            : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">MÉDIO • Peso ' + item.peso + '</span>';
+
+                        html +=
+                            '<div id="item-card-' + item.id + '" class="p-4 sm:p-5 space-y-4 hover:bg-slate-50/70 transition-colors">' +
+                                '<div class="flex flex-col sm:flex-row justify-between items-start gap-2">' +
+                                    '<div class="space-y-1">' +
+                                        '<div class="flex flex-wrap items-center gap-2">' +
+                                            '<span class="text-xs font-black text-purple-700 uppercase">Item ' + item.id + '</span>' +
+                                            critBadge +
+                                        '</div>' +
+                                        '<p class="text-sm font-semibold text-slate-900">' + item.text + '</p>' +
+                                    '</div>' +
+                                    '<div class="shrink-0 bg-slate-100 border border-slate-200 rounded-lg px-3 py-1.5 text-center min-w-[92px]">' +
+                                        '<span class="block text-[10px] font-bold uppercase text-slate-500">Pontuação</span>' +
+                                        '<span id="s5-pts-' + item.id + '" class="text-sm font-black text-slate-700">-- / ' + item.max + '</span>' +
+                                    '</div>' +
+                                '</div>' +
+                                '<input type="hidden" id="score-' + item.id + '" value="">' +
+                                '<div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">' +
+                                    '<button type="button" id="btn-5s-' + item.id + '-5" onclick="select5SScore(' + item.id + ', 5)" class="s5-opt-btn-' + item.id + ' text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-emerald-400 transition-all">' +
+                                        '<div class="flex justify-between items-center mb-1 pointer-events-none">' +
+                                            '<span class="text-xs font-black text-emerald-700">TOTALMENTE ATENDIDO</span>' +
+                                            '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">5 pts</span>' +
+                                        '</div>' +
+                                        '<p class="text-xs text-slate-600 leading-snug pointer-events-none">' + item.metrics[5] + '</p>' +
+                                    '</button>' +
+                                    '<button type="button" id="btn-5s-' + item.id + '-3" onclick="select5SScore(' + item.id + ', 3)" class="s5-opt-btn-' + item.id + ' text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-amber-400 transition-all">' +
+                                        '<div class="flex justify-between items-center mb-1 pointer-events-none">' +
+                                            '<span class="text-xs font-black text-amber-700">PARCIALMENTE ATENDIDO</span>' +
+                                            '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-black">3 pts</span>' +
+                                        '</div>' +
+                                        '<p class="text-xs text-slate-600 leading-snug pointer-events-none">' + item.metrics[3] + '</p>' +
+                                    '</button>' +
+                                    '<button type="button" id="btn-5s-' + item.id + '-0" onclick="select5SScore(' + item.id + ', 0)" class="s5-opt-btn-' + item.id + ' text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-rose-400 transition-all">' +
+                                        '<div class="flex justify-between items-center mb-1 pointer-events-none">' +
+                                            '<span class="text-xs font-black text-rose-700">NÃO ATENDIDO</span>' +
+                                            '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-black">0 pts</span>' +
+                                        '</div>' +
+                                        '<p class="text-xs text-slate-600 leading-snug pointer-events-none">' + item.metrics[0] + '</p>' +
+                                    '</button>' +
+                                '</div>' +
+                                '<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">' +
+                                    '<input type="text" id="obs-' + item.id + '" placeholder="Observações / Evidência descritiva..." class="flex-grow rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-purple-500 shadow-sm">' +
+                                    '<button type="button" onclick="openImageModal(' + item.id + ')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold border border-slate-300 flex items-center justify-center space-x-1.5 shadow-sm shrink-0">' +
+                                        '<i class="fa-solid fa-camera"></i> <span id="img-lbl-' + item.id + '">Foto</span>' +
+                                    '</button>' +
+                                    '<input type="file" accept="image/*" id="cam-' + item.id + '" capture="environment" class="hidden" onchange="attachImg(' + item.id + ', this)">' +
+                                    '<input type="file" accept="image/*" id="gal-' + item.id + '" class="hidden" onchange="attachImg(' + item.id + ', this)">' +
+                                    '<input type="hidden" id="img-data-' + item.id + '">' +
+                                '</div>' +
+                            '</div>';
+                    });
+                    html += '</div></div>';
                 });
-                html += `</div></div>`;
-            });
+            } else {
+                config.questions.forEach(function(group) {
+                    html +=
+                        '<div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mb-6">' +
+                            '<div class="' + theme.catHeader + '">Categoria: ' + group.category + '</div>' +
+                            '<div class="divide-y divide-slate-100">';
+
+                    group.items.forEach(function(item) {
+                        html +=
+                            '<div class="p-4 flex flex-col md:flex-row gap-4 justify-between items-start md:items-center hover:bg-slate-50">' +
+                                '<div class="flex-grow">' +
+                                    '<span class="text-xs font-bold ' + theme.itemLabel + ' block mb-1">Item ' + item.id + ' (Máx: ' + item.max + ' pts)</span>' +
+                                    '<p class="text-sm font-medium text-slate-900">' + item.text + '</p>' +
+                                '</div>' +
+                                '<div class="flex flex-wrap items-center gap-3">' +
+                                    '<div class="flex items-center space-x-2">' +
+                                        '<input type="number" min="0" max="' + item.max + '" value="0" id="score-' + item.id + '" oninput="calcLive();" class="w-20 rounded-xl border border-slate-300 px-3 py-2 text-center font-bold text-base focus:ring-2 ' + theme.ring + ' outline-none shadow-sm">' +
+                                        '<span class="text-sm text-slate-500 font-medium">/ ' + item.max + '</span>' +
+                                    '</div>' +
+                                    '<input type="text" id="obs-' + item.id + '" placeholder="Observações..." class="w-full sm:w-56 rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:ring-2 ' + theme.ring + ' shadow-sm">' +
+                                    '<button type="button" onclick="openImageModal(' + item.id + ')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 flex items-center space-x-1 shadow-sm">' +
+                                        '<i class="fa-solid fa-camera"></i> <span id="img-lbl-' + item.id + '">Foto</span>' +
+                                    '</button>' +
+                                    '<input type="file" accept="image/*" id="cam-' + item.id + '" capture="environment" class="hidden" onchange="attachImg(' + item.id + ', this)">' +
+                                    '<input type="file" accept="image/*" id="gal-' + item.id + '" class="hidden" onchange="attachImg(' + item.id + ', this)">' +
+                                    '<input type="hidden" id="img-data-' + item.id + '">' +
+                                '</div>' +
+                            '</div>';
+                    });
+                    html += '</div></div>';
+                });
+            }
+
             container.innerHTML = html;
             calcLive();
         }
 
-        function calcLive() {
-            let total = 0;
-            auditData[currentPass].questions.forEach(g => {
-                g.items.forEach(i => {
-                    let v = parseInt(document.getElementById(`score-${i.id}`).value) || 0;
-                    if(v > i.max) { v = i.max; document.getElementById(`score-${i.id}`).value = v; }
-                    if(v < 0) { v = 0; document.getElementById(`score-${i.id}`).value = 0; }
-                    total += v;
-                });
-            });
-            const auditNum = document.getElementById("audit-number").value || 1;
-            const target = targetPointsMaps[currentPass][auditNum];
-            
-            const yieldPct = target > 0 ? Math.min(100, Math.round((total / target) * 100)) : 0;
-            
-            document.getElementById("live-total-score").innerText = total;
-            document.getElementById("live-yield-score").innerText = yieldPct + "%";
-            document.getElementById("live-yield-score").className = yieldPct >= 85 ? "text-2xl font-black text-emerald-600" : "text-2xl font-black text-orange-600";
-        }
+        function select5SScore(itemId, nota) {
+            var hiddenInput = document.getElementById("score-" + itemId);
+            if (!hiddenInput) return;
+            hiddenInput.value = String(nota);
 
-        function updateTargetScoreInfo() {
-            const auditNum = document.getElementById("audit-number").value;
-            document.getElementById("lbl-target-pts").innerText = targetPointsMaps[currentPass][auditNum];
+            var itemObj = null;
+            auditData['5S'].questions.forEach(function(g) {
+                g.items.forEach(function(i) { if (i.id === itemId) itemObj = i; });
+            });
+
+            [5, 3, 0].forEach(function(opt) {
+                var btn = document.getElementById("btn-5s-" + itemId + "-" + opt);
+                if (!btn) return;
+                btn.className = "s5-opt-btn-" + itemId + " text-left p-3 rounded-xl border-2 transition-all ";
+                if (opt === nota) {
+                    if (opt === 5) btn.className += "border-emerald-600 bg-emerald-50 ring-2 ring-emerald-200 shadow-sm";
+                    else if (opt === 3) btn.className += "border-amber-500 bg-amber-50 ring-2 ring-amber-200 shadow-sm";
+                    else btn.className += "border-rose-600 bg-rose-50 ring-2 ring-rose-200 shadow-sm";
+                } else {
+                    btn.className += "border-slate-200 bg-white opacity-75 hover:opacity-100";
+                }
+            });
+
+            if (itemObj) {
+                var obtida = nota * itemObj.peso;
+                var ptsEl = document.getElementById("s5-pts-" + itemId);
+                if (ptsEl) {
+                    ptsEl.innerText = obtida + " / " + itemObj.max;
+                    ptsEl.className = nota === 5 ? "text-sm font-black text-emerald-600" : (nota === 3 ? "text-sm font-black text-amber-600" : "text-sm font-black text-rose-600");
+                }
+            }
+
             calcLive();
         }
 
-        function openImageModal(id) { activeImageItemId = id; document.getElementById("img-source-modal").classList.remove("hidden"); }
-        function closeImageSourceModal() { document.getElementById("img-source-modal").classList.add("hidden"); }
+        function calcLive() {
+            var mode5S = is5S(currentPass);
+            var config = auditData[currentPass];
+            if (!config) return;
+            var total = 0;
+
+            if (mode5S) {
+                var answered = 0;
+                config.questions.forEach(function(g) {
+                    g.items.forEach(function(i) {
+                        var scoreEl = document.getElementById("score-" + i.id);
+                        var raw = scoreEl ? scoreEl.value : "";
+                        if (raw !== "" && raw !== undefined) {
+                            answered++;
+                            total += (parseInt(raw, 10) || 0) * i.peso;
+                        }
+                    });
+                });
+                var yieldPct5S = parseFloat(((total / config.maxTotal) * 100).toFixed(2));
+                document.getElementById("live-total-score").innerText = total;
+                document.getElementById("live-yield-score").innerText = formatPct(yieldPct5S, '5S');
+                document.getElementById("live-yield-score").className = yieldPct5S >= config.targetYield ? "text-2xl font-black text-emerald-600" : "text-2xl font-black text-orange-600";
+                document.getElementById("live-5s-progress").innerText = answered + " / 15";
+            } else {
+                config.questions.forEach(function(g) {
+                    g.items.forEach(function(i) {
+                        var el = document.getElementById("score-" + i.id);
+                        if (!el) return;
+                        var v = parseInt(el.value, 10) || 0;
+                        if (v > i.max) { v = i.max; el.value = v; }
+                        if (v < 0) { v = 0; el.value = 0; }
+                        total += v;
+                    });
+                });
+                var auditNumEl = document.getElementById("audit-number");
+                var auditNum = auditNumEl ? (auditNumEl.value || 1) : 1;
+                var target = targetPointsMaps[currentPass][auditNum];
+                var yieldPct = target > 0 ? Math.min(100, Math.round((total / target) * 100)) : 0;
+
+                document.getElementById("live-total-score").innerText = total;
+                document.getElementById("live-yield-score").innerText = yieldPct + "%";
+                document.getElementById("live-yield-score").className = yieldPct >= config.targetYield ? "text-2xl font-black text-emerald-600" : "text-2xl font-black text-orange-600";
+            }
+        }
+
+        function updateTargetScoreInfo() {
+            if (!is5S(currentPass)) {
+                var auditNum = document.getElementById("audit-number").value;
+                document.getElementById("lbl-target-pts").innerText = targetPointsMaps[currentPass][auditNum];
+            }
+            calcLive();
+        }
+
+        function openImageModal(id) {
+            activeImageItemId = id;
+            setHidden("img-source-modal", false, "flex");
+        }
+        function closeImageSourceModal() {
+            setHidden("img-source-modal", true);
+        }
         function chooseImageSource(type) {
             closeImageSourceModal();
-            document.getElementById(type === 'camera' ? `cam-${activeImageItemId}` : `gal-${activeImageItemId}`).click();
+            var input = document.getElementById((type === 'camera' ? "cam-" : "gal-") + activeImageItemId);
+            if (input) input.click();
         }
 
         function attachImg(id, input) {
             if (input.files && input.files[0]) {
-                const file = input.files[0];
-                const lbl = document.getElementById(`img-lbl-${id}`);
+                var file = input.files[0];
+                var lbl = document.getElementById("img-lbl-" + id);
                 lbl.innerText = "Processando...";
 
-                const reader = new FileReader();
+                var reader = new FileReader();
                 reader.onload = function(e) {
-                    const img = new Image();
+                    var img = new Image();
                     img.onload = function() {
-                        const canvas = document.createElement('canvas');
-                        let width = img.width;
-                        let height = img.height;
-                        const maxDim = 800;
+                        var canvas = document.createElement('canvas');
+                        var width = img.width;
+                        var height = img.height;
+                        var maxDim = 800;
 
                         if (width > height) {
                             if (width > maxDim) {
@@ -660,11 +1143,11 @@
 
                         canvas.width = width;
                         canvas.height = height;
-                        const ctx = canvas.getContext('2d');
+                        var ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, width, height);
 
-                        const compressedBase64 = canvas.toDataURL('image/jpeg', 0.6);
-                        document.getElementById(`img-data-${id}`).value = compressedBase64;
+                        var compressedBase64 = canvas.toDataURL('image/jpeg', 0.6);
+                        document.getElementById("img-data-" + id).value = compressedBase64;
                         lbl.innerText = "Anexado ✓";
                     };
                     img.src = e.target.result;
@@ -674,15 +1157,39 @@
         }
 
         async function triggerSave() {
-            const auditor = document.getElementById("auditor-name").value;
-            const line = document.getElementById("audit-line").value;
-            if(!auditor || !line) return alert("Preencha Auditor e Linha.");
+            var mode5S = is5S(currentPass);
+            var auditor = document.getElementById("auditor-name").value.trim();
+            var line = document.getElementById("audit-line").value;
+            if (!auditor || !line) return alert("Preencha o Nome do Auditor e a Linha / Área.");
 
-            let missingObsId = null;
-            auditData[currentPass].questions.forEach(g => {
-                g.items.forEach(i => {
-                    let scoreVal = parseInt(document.getElementById(`score-${i.id}`).value);
-                    let obsVal = document.getElementById(`obs-${i.id}`).value.trim();
+            if (mode5S) {
+                var resp = document.getElementById("audit-5s-resp").value.trim();
+                if (!resp) {
+                    alert("Preencha o campo Responsável pela Área.");
+                    document.getElementById("audit-5s-resp").focus();
+                    return;
+                }
+
+                var unansweredId = null;
+                auditData['5S'].questions.forEach(function(g) {
+                    g.items.forEach(function(i) {
+                        var raw = document.getElementById("score-" + i.id).value;
+                        if (raw === "" && unansweredId === null) unansweredId = i.id;
+                    });
+                });
+                if (unansweredId !== null) {
+                    alert("O Item " + unansweredId + " ainda não foi avaliado. Selecione 5, 3 ou 0 antes de salvar.");
+                    var card = document.getElementById("item-card-" + unansweredId);
+                    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+            }
+
+            var missingObsId = null;
+            auditData[currentPass].questions.forEach(function(g) {
+                g.items.forEach(function(i) {
+                    var scoreVal = parseInt(document.getElementById("score-" + i.id).value, 10);
+                    var obsVal = document.getElementById("obs-" + i.id).value.trim();
                     if (scoreVal === 0 && !obsVal && missingObsId === null) {
                         missingObsId = i.id;
                     }
@@ -690,8 +1197,8 @@
             });
 
             if (missingObsId !== null) {
-                alert(`O Item ${missingObsId} recebeu nota 0. É obrigatório preencher o campo de observações para justificá-lo.`);
-                const obsInputElem = document.getElementById(`obs-${missingObsId}`);
+                alert("O Item " + missingObsId + " recebeu nota 0. É obrigatório preencher o campo de observações para justificá-lo.");
+                var obsInputElem = document.getElementById("obs-" + missingObsId);
                 if (obsInputElem) {
                     obsInputElem.focus();
                     obsInputElem.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -701,68 +1208,127 @@
 
             document.getElementById("btn-save-text").innerText = "A guardar...";
 
-            let total = 0, items = [], catScores = {};
-            auditData[currentPass].questions.forEach(g => {
-                catScores[g.category] = {score: 0, max: 0};
-                g.items.forEach(i => {
-                    let v = parseInt(document.getElementById(`score-${i.id}`).value) || 0;
-                    total += v; catScores[g.category].score += v; catScores[g.category].max += i.max;
-                    items.push({ id: i.id, text: i.text, cat: g.category, max: i.max, score: v, obs: document.getElementById(`obs-${i.id}`).value, img: document.getElementById(`img-data-${i.id}`).value });
+            var total = 0, items = [], catScores = {};
+            auditData[currentPass].questions.forEach(function(g) {
+                catScores[g.category] = { score: 0, max: 0 };
+                g.items.forEach(function(i) {
+                    if (mode5S) {
+                        var nota = parseInt(document.getElementById("score-" + i.id).value, 10) || 0;
+                        var obtida = nota * i.peso;
+                        total += obtida;
+                        catScores[g.category].score += obtida;
+                        catScores[g.category].max += i.max;
+                        items.push({
+                            id: i.id,
+                            text: i.text,
+                            cat: g.category,
+                            criticidade: i.criticidade,
+                            peso: i.peso,
+                            nota: nota,
+                            max: i.max,
+                            score: obtida,
+                            obs: document.getElementById("obs-" + i.id).value,
+                            img: document.getElementById("img-data-" + i.id).value
+                        });
+                    } else {
+                        var v = parseInt(document.getElementById("score-" + i.id).value, 10) || 0;
+                        total += v;
+                        catScores[g.category].score += v;
+                        catScores[g.category].max += i.max;
+                        items.push({
+                            id: i.id,
+                            text: i.text,
+                            cat: g.category,
+                            max: i.max,
+                            score: v,
+                            obs: document.getElementById("obs-" + i.id).value,
+                            img: document.getElementById("img-data-" + i.id).value
+                        });
+                    }
                 });
             });
 
-            const auditNum = document.getElementById("audit-number").value;
-            const target = targetPointsMaps[currentPass][auditNum];
-            const editId = document.getElementById("edit-audit-id").value;
-            const auditDateVal = document.getElementById("audit-datetime").value;
-            const calculatedYield = target > 0 ? Math.min(100, Math.round((total/target)*100)) : 0;
+            var editId = document.getElementById("edit-audit-id").value;
+            var auditDateVal = document.getElementById("audit-datetime").value;
 
-            const payload = {
-                data_auditoria: auditDateVal,
-                auditor: auditor,
-                linha: line,
-                passo: currentPass,
-                num_auditoria: auditNum,
-                alvo_pontos: target,
-                total_pontos: total,
-                rendimento: calculatedYield,
-                respostas: items,
-                pontuacoes_categoria: catScores,
-                timestamp: Date.now() 
-            };
+            var payload;
+            if (mode5S) {
+                var calculatedYield5S = parseFloat(((total / 325) * 100).toFixed(2));
+                payload = {
+                    data_auditoria: auditDateVal,
+                    auditor: auditor,
+                    linha: line,
+                    passo: '5S',
+                    num_auditoria: '5S',
+                    responsavel_area: document.getElementById("audit-5s-resp").value.trim(),
+                    membros: get5SMembers(),
+                    alvo_pontos: 325,
+                    meta_percentual: 90,
+                    total_pontos: total,
+                    rendimento: calculatedYield5S,
+                    respostas: items,
+                    pontuacoes_categoria: catScores,
+                    resumo_geral: {
+                        nao_conformidades: document.getElementById("s5-nao-conformidades").value.trim(),
+                        observacoes: document.getElementById("s5-observacoes").value.trim(),
+                        sugestoes: document.getElementById("s5-sugestoes").value.trim(),
+                        pontos_fortes: document.getElementById("s5-pontos-fortes").value.trim()
+                    },
+                    timestamp: Date.now()
+                };
+            } else {
+                var auditNum = document.getElementById("audit-number").value;
+                var target = targetPointsMaps[currentPass][auditNum];
+                var calculatedYield = target > 0 ? Math.min(100, Math.round((total / target) * 100)) : 0;
+                payload = {
+                    data_auditoria: auditDateVal,
+                    auditor: auditor,
+                    linha: line,
+                    passo: currentPass,
+                    num_auditoria: auditNum,
+                    alvo_pontos: target,
+                    total_pontos: total,
+                    rendimento: calculatedYield,
+                    respostas: items,
+                    pontuacoes_categoria: catScores,
+                    timestamp: Date.now()
+                };
+            }
 
-            const saveOffline = () => {
-                let offlineList = JSON.parse(localStorage.getItem('giga_offline_audits') || '[]');
+            var saveOffline = function() {
+                var offlineList = safeGetOfflineAudits();
                 payload.id = 'offline_' + Date.now();
                 offlineList.push(payload);
-                localStorage.setItem('giga_offline_audits', JSON.stringify(offlineList));
-                alert("Não foi possível conectar ao banco de dados no momento (sem internet ou rede bloqueada). A auditoria foi salva no modo OFFLINE no dispositivo e será enviada automaticamente quando a conexão for restabelecida.");
+                safeSetOfflineAudits(offlineList);
+                alert("Não foi possível conectar ao banco de dados no momento. A auditoria foi salva no modo OFFLINE e será enviada automaticamente quando a conexão voltar.");
                 cancelEdit();
                 switchTab('dashboard');
             };
 
             try {
+                if (!db) initFirebaseSafe();
+
                 if (editId) {
-                    if (String(editId).startsWith('offline_')) {
-                        let offlineList = JSON.parse(localStorage.getItem('giga_offline_audits') || '[]');
-                        const idx = offlineList.findIndex(a => a.id === editId);
+                    if (String(editId).indexOf('offline_') === 0) {
+                        var offlineList = safeGetOfflineAudits();
+                        var idx = offlineList.findIndex(function(a) { return a.id === editId; });
                         if (idx !== -1) {
                             payload.id = editId;
                             offlineList[idx] = payload;
-                            localStorage.setItem('giga_offline_audits', JSON.stringify(offlineList));
+                            safeSetOfflineAudits(offlineList);
                         }
                         alert("Auditoria offline atualizada com sucesso!");
                         cancelEdit();
                         switchTab('dashboard');
                     } else {
-                        if (!navigator.onLine) throw new Error('OFFLINE_EDIT_ERROR');
+                        if (!navigator.onLine || !db) throw new Error('OFFLINE_EDIT_ERROR');
                         await db.collection('auditorias_giga').doc(editId).update(payload);
                         alert("Auditoria atualizada com sucesso na nuvem Firebase!");
                         cancelEdit();
                         switchTab('dashboard');
                     }
                 } else {
-                    if (!navigator.onLine) throw new Error('OFFLINE'); 
+                    if (!navigator.onLine || !db) throw new Error('OFFLINE');
                     await db.collection('auditorias_giga').add(payload);
                     alert("Auditoria salva com sucesso no banco de dados Firebase!");
                     cancelEdit();
@@ -770,9 +1336,9 @@
                 }
             } catch (err) {
                 if (!editId) {
-                    saveOffline(); 
+                    saveOffline();
                 } else {
-                    alert("Não foi possível atualizar a auditoria na nuvem no momento. Servidor bloqueado ou sem internet. Tente novamente mais tarde.\\nDetalhe: " + err.message);
+                    alert("Não foi possível atualizar a auditoria na nuvem no momento. Servidor bloqueado ou sem internet. Detalhe: " + err.message);
                     document.getElementById("btn-save-text").innerText = "Atualizar Auditoria";
                 }
             }
@@ -781,253 +1347,343 @@
         function cancelEdit() {
             document.getElementById("edit-audit-id").value = "";
             document.getElementById("audit-form").reset();
+            document.getElementById("members-5s-container").innerHTML = "";
+            if (is5S(currentPass)) add5SMemberRow();
+
+            document.getElementById("s5-nao-conformidades").value = "";
+            document.getElementById("s5-observacoes").value = "";
+            document.getElementById("s5-sugestoes").value = "";
+            document.getElementById("s5-pontos-fortes").value = "";
+
             updateDateTime();
             updateTargetScoreInfo();
             renderQuestionnaire();
             document.getElementById("btn-save-text").innerText = "Finalizar e Salvar";
-            document.getElementById("btn-cancel-edit").classList.add("hidden");
+            setHidden("btn-cancel-edit", true);
         }
 
         function editAudit(id) {
-            const found = (window.currentLoadedAudits || []).find(a => String(a.id) === String(id));
+            var found = (window.currentLoadedAudits || []).find(function(a) { return String(a.id) === String(id); });
             if (!found) return;
 
-            if (found.passo !== currentPass) {
+            if (String(found.passo) !== String(currentPass)) {
                 openApp(found.passo);
             } else {
                 switchTab('audit');
+                renderQuestionnaire();
             }
 
             document.getElementById("edit-audit-id").value = found.id;
-            document.getElementById("auditor-name").value = found.auditor;
-            document.getElementById("audit-line").value = found.linha;
-            document.getElementById("audit-number").value = found.num_auditoria;
-            document.getElementById("audit-datetime").value = found.data_auditoria;
-            
-            updateTargetScoreInfo();
+            document.getElementById("auditor-name").value = found.auditor || "";
+            document.getElementById("audit-line").value = found.linha || "";
+            document.getElementById("audit-datetime").value = found.data_auditoria || "";
 
-            found.respostas.forEach(i => {
-                const scoreInput = document.getElementById(`score-${i.id}`);
-                const obsInput = document.getElementById(`obs-${i.id}`);
-                const imgDataInput = document.getElementById(`img-data-${i.id}`);
-                const imgLbl = document.getElementById(`img-lbl-${i.id}`);
+            if (is5S(found.passo)) {
+                document.getElementById("audit-5s-resp").value = found.responsavel_area || "";
+                
+                var memContainer = document.getElementById("members-5s-container");
+                memContainer.innerHTML = "";
+                if (Array.isArray(found.membros) && found.membros.length > 0) {
+                    found.membros.forEach(function(m) { add5SMemberRow(m.mat, m.nome, m.cargo); });
+                } else {
+                    add5SMemberRow();
+                }
 
-                if(scoreInput) scoreInput.value = i.score;
-                if(obsInput) obsInput.value = i.obs || "";
-                if(imgDataInput) imgDataInput.value = i.img || "";
-                if(imgLbl && i.img) imgLbl.innerText = "Anexado ✓";
-            });
+                var res = found.resumo_geral || {};
+                document.getElementById("s5-nao-conformidades").value = res.nao_conformidades || "";
+                document.getElementById("s5-observacoes").value = res.observacoes || "";
+                document.getElementById("s5-sugestoes").value = res.sugestoes || "";
+                document.getElementById("s5-pontos-fortes").value = res.pontos_fortes || "";
+
+                (found.respostas || []).forEach(function(i) {
+                    if (i.nota !== undefined && i.nota !== null && i.nota !== "") {
+                        select5SScore(i.id, parseInt(i.nota, 10));
+                    }
+                    var obsInput = document.getElementById("obs-" + i.id);
+                    var imgDataInput = document.getElementById("img-data-" + i.id);
+                    var imgLbl = document.getElementById("img-lbl-" + i.id);
+                    if (obsInput) obsInput.value = i.obs || "";
+                    if (imgDataInput) imgDataInput.value = i.img || "";
+                    if (imgLbl && i.img) imgLbl.innerText = "Anexado ✓";
+                });
+            } else {
+                document.getElementById("audit-number").value = found.num_auditoria;
+                updateTargetScoreInfo();
+
+                (found.respostas || []).forEach(function(i) {
+                    var scoreInput = document.getElementById("score-" + i.id);
+                    var obsInput = document.getElementById("obs-" + i.id);
+                    var imgDataInput = document.getElementById("img-data-" + i.id);
+                    var imgLbl = document.getElementById("img-lbl-" + i.id);
+
+                    if (scoreInput) scoreInput.value = i.score;
+                    if (obsInput) obsInput.value = i.obs || "";
+                    if (imgDataInput) imgDataInput.value = i.img || "";
+                    if (imgLbl && i.img) imgLbl.innerText = "Anexado ✓";
+                });
+            }
 
             calcLive();
 
             document.getElementById("btn-save-text").innerText = "Atualizar Auditoria";
-            document.getElementById("btn-cancel-edit").classList.remove("hidden");
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            setHidden("btn-cancel-edit", false, "inline-block");
+            window.scrollTo(0, 0);
         }
 
         async function renderDashboard() {
-            const filter = document.getElementById("dash-filter-line").value;
-            const tbody = document.getElementById("audit-table-body");
+            var filter = document.getElementById("dash-filter-line").value;
+            var tbody = document.getElementById("audit-table-body");
+            var mode5S = is5S(currentPass);
+            var targetYield = auditData[currentPass].targetYield;
             tbody.innerHTML = "<tr><td colspan='8' class='text-center p-4 text-slate-400'>A processar dados do Firebase...</td></tr>";
 
-            // 1. Busca os pendentes offline locais
-            let offlineList = JSON.parse(localStorage.getItem('giga_offline_audits') || '[]');
-            offlineList = offlineList.filter(a => a.passo === currentPass);
-            if (filter !== "ALL") offlineList = offlineList.filter(a => a.linha === filter);
+            var offlineList = safeGetOfflineAudits();
+            offlineList = offlineList.filter(function(a) { return String(a.passo) === String(currentPass); });
+            if (filter !== "ALL") offlineList = offlineList.filter(function(a) { return a.linha === filter; });
 
-            // 2. Busca os da nuvem (Firebase)
-            let cloudList = [];
+            var cloudList = [];
             if (navigator.onLine) {
-                try {
-                    let queryRef = db.collection('auditorias_giga').where('passo', '==', currentPass);
-                    if (filter !== "ALL") {
-                        queryRef = queryRef.where('linha', '==', filter);
-                    }
-                    
-                    const snapshot = await queryRef.get();
-                    cloudList = snapshot.docs.map(doc => ({
-                        id: doc.id,
-                        ...doc.data()
-                    }));
+                if (!db) initFirebaseSafe();
+                if (db) {
+                    try {
+                        var queryRef = db.collection('auditorias_giga').where('passo', '==', currentPass);
+                        if (filter !== "ALL") {
+                            queryRef = queryRef.where('linha', '==', filter);
+                        }
+                        
+                        var snapshot = await queryRef.get();
+                        cloudList = snapshot.docs.map(function(doc) {
+                            return Object.assign({ id: doc.id }, doc.data());
+                        });
 
-                    cloudList.sort((a, b) => b.timestamp - a.timestamp);
-                } catch (error) {
-                    console.error("Erro ao buscar no Firebase:", error);
+                        cloudList.sort(function(a, b) { return (b.timestamp || 0) - (a.timestamp || 0); });
+                    } catch (error) {
+                        console.error("Erro ao buscar no Firebase:", error);
+                    }
                 }
             }
 
-            // 3. Junta as duas listas
-            const combinedList = [...offlineList, ...cloudList];
+            var combinedList = offlineList.concat(cloudList);
             window.currentLoadedAudits = combinedList;
 
             document.getElementById("kpi-total-audits").innerText = combinedList.length;
-            document.getElementById("table-count").innerText = `${combinedList.length} registro${combinedList.length === 1 ? '' : 's'}`;
+            document.getElementById("table-count").innerText = combinedList.length + " registro" + (combinedList.length === 1 ? "" : "s");
             
-            let tPts = 0, tY = 0, suc = 0;
-            combinedList.forEach(a => { 
-                tPts += a.total_pontos; 
-                tY += parseFloat(a.rendimento); 
-                if(a.rendimento >= 85) suc++; 
+            var tPts = 0, tY = 0, suc = 0;
+            combinedList.forEach(function(a) { 
+                tPts += parseFloat(a.total_pontos) || 0; 
+                var yVal = parseFloat(a.rendimento) || 0;
+                tY += yVal; 
+                if (yVal >= targetYield) suc++; 
             });
             
-            document.getElementById("kpi-avg-score").innerText = combinedList.length ? (tPts/combinedList.length).toFixed(1) + " pts" : "0 pts";
-            document.getElementById("kpi-avg-yield").innerText = combinedList.length ? Math.round(tY/combinedList.length) + "%" : "0%";
-            document.getElementById("kpi-success-rate").innerText = combinedList.length ? Math.round((suc/combinedList.length)*100) + "%" : "0%";
+            document.getElementById("kpi-avg-score").innerText = combinedList.length ? (tPts / combinedList.length).toFixed(1) + " pts" : "0 pts";
+            document.getElementById("kpi-avg-yield").innerText = combinedList.length ? formatPct(tY / combinedList.length, currentPass) : "0%";
+            document.getElementById("kpi-success-rate").innerText = combinedList.length ? Math.round((suc / combinedList.length) * 100) + "%" : "0%";
             
-            let html = "";
-            combinedList.forEach(a => {
-                const isOffline = String(a.id).startsWith('offline_');
-                const rowStyle = isOffline ? 'bg-amber-50' : '';
+            var html = "";
+            combinedList.forEach(function(a) {
+                var isOffline = String(a.id).indexOf('offline_') === 0;
+                var rowStyle = isOffline ? 'bg-amber-50' : '';
+                var yVal = parseFloat(a.rendimento) || 0;
+                var atingido = yVal >= targetYield;
                 
-                const statusBadge = isOffline 
-                    ? `<span class="px-2 py-1 rounded text-xs text-white bg-amber-500" title="Aguardando conexão para envio"><i class="fa-solid fa-wifi"></i> Pendente</span>`
-                    : `<span class="px-2 py-1 rounded text-xs text-white ${a.rendimento>=85?'bg-emerald-500':'bg-rose-500'}">${a.rendimento>=85?'Atingido':'Não atingido'}</span>`;
+                var statusBadge = isOffline 
+                    ? '<span class="px-2 py-1 rounded text-xs text-white bg-amber-500" title="Aguardando conexão para envio"><i class="fa-solid fa-wifi"></i> Pendente</span>'
+                    : '<span class="px-2 py-1 rounded text-xs text-white ' + (atingido ? 'bg-emerald-500' : 'bg-rose-500') + '">' + (atingido ? 'Atingido' : 'Não atingido') + '</span>';
 
-                html += `<tr class="border-b ${rowStyle}">
-                    <td class="p-3 text-xs">${a.data_auditoria}</td>
-                    <td class="p-3 font-bold">${a.linha}</td>
-                    <td class="p-3">${a.num_auditoria}ª</td>
-                    <td class="p-3 text-xs">${a.auditor}</td>
-                    <td class="p-3 font-bold">${a.total_pontos} <span class="text-xs font-normal text-slate-500">/ Alvo: ${a.alvo_pontos}</span></td>
-                    <td class="p-3 font-bold text-${a.rendimento>=85?'emerald':'orange'}-600">${a.rendimento}%</td>
-                    <td class="p-3">${statusBadge}</td>
-                    <td class="p-3 text-right">
-                        <button onclick="viewAudit('${a.id}')" class="bg-slate-200 px-2 py-1 rounded mr-1" title="Visualizar"><i class="fa-solid fa-eye"></i></button>
-                        <button onclick="editAudit('${a.id}')" class="bg-blue-200 text-blue-700 px-2 py-1 rounded mr-1" title="Editar"><i class="fa-solid fa-pen-to-square"></i></button>
-                        <button onclick="delAudit('${a.id}')" class="bg-rose-200 text-rose-700 px-2 py-1 rounded" title="Excluir"><i class="fa-solid fa-trash"></i></button>
-                    </td>
-                </tr>`;
+                var col3Text = mode5S ? escapeHtml(a.responsavel_area || '-') : (escapeHtml(a.num_auditoria) + 'ª');
+                var ptsText = mode5S
+                    ? (a.total_pontos + ' <span class="text-xs font-normal text-slate-500">/ 325</span>')
+                    : (a.total_pontos + ' <span class="text-xs font-normal text-slate-500">/ Alvo: ' + a.alvo_pontos + '</span>');
+
+                html += '<tr class="border-b ' + rowStyle + '">' +
+                    '<td class="p-3 text-xs">' + escapeHtml(a.data_auditoria) + '</td>' +
+                    '<td class="p-3 font-bold">' + escapeHtml(a.linha) + '</td>' +
+                    '<td class="p-3 text-xs">' + col3Text + '</td>' +
+                    '<td class="p-3 text-xs">' + escapeHtml(a.auditor) + '</td>' +
+                    '<td class="p-3 font-bold">' + ptsText + '</td>' +
+                    '<td class="p-3 font-bold ' + (atingido ? 'text-emerald-600' : 'text-orange-600') + '">' + formatPct(yVal, currentPass) + '</td>' +
+                    '<td class="p-3">' + statusBadge + '</td>' +
+                    '<td class="p-3 text-right whitespace-nowrap">' +
+                        '<button type="button" onclick="viewAudit(\'' + a.id + '\')" class="bg-slate-200 px-2 py-1 rounded mr-1" title="Visualizar"><i class="fa-solid fa-eye"></i></button>' +
+                        '<button type="button" onclick="editAudit(\'' + a.id + '\')" class="bg-blue-200 text-blue-700 px-2 py-1 rounded mr-1" title="Editar"><i class="fa-solid fa-pen-to-square"></i></button>' +
+                        '<button type="button" onclick="delAudit(\'' + a.id + '\')" class="bg-rose-200 text-rose-700 px-2 py-1 rounded" title="Excluir"><i class="fa-solid fa-trash"></i></button>' +
+                    '</td>' +
+                '</tr>';
             });
             tbody.innerHTML = html || "<tr><td colspan='8' class='text-center p-4 text-slate-400'>Nenhum registro encontrado.</td></tr>";
         }
 
         function viewAudit(id) {
-            const found = (window.currentLoadedAudits || []).find(a => String(a.id) === String(id));
+            var found = (window.currentLoadedAudits || []).find(function(a) { return String(a.id) === String(id); });
             if (!found) return;
             
             currentModalAudit = {
-                id: found.id, date: found.data_auditoria, auditor: found.auditor,
-                line: found.linha, num: found.num_auditoria, target: found.alvo_pontos,
-                total: found.total_pontos, yield: found.rendimento, items: found.respostas,
-                catScores: found.pontuacoes_categoria
+                id: found.id,
+                date: found.data_auditoria,
+                auditor: found.auditor,
+                line: found.linha,
+                num: found.num_auditoria,
+                responsavel_area: found.responsavel_area || '',
+                membros: found.membros || [],
+                resumo_geral: found.resumo_geral || {},
+                target: found.alvo_pontos,
+                total: found.total_pontos,
+                yield: parseFloat(found.rendimento) || 0,
+                items: found.respostas || [],
+                catScores: found.pontuacoes_categoria || {}
             };
             currentModalPass = found.passo;
             
-            const a = currentModalAudit;
-            const passConfig = auditData[currentModalPass];
-            const c = passConfig.color;
-            const isSuccess = a.yield >= 85;
-            const isOffline = String(a.id).startsWith('offline_');
+            var a = currentModalAudit;
+            var mode5S = is5S(currentModalPass);
+            var passConfig = auditData[currentModalPass];
+            var theme = themeClasses[passConfig.color] || themeClasses.blue;
+            var targetYield = passConfig.targetYield;
+            var isSuccess = a.yield >= targetYield;
+            var isOffline = String(a.id).indexOf('offline_') === 0;
 
-            let html = `<div id="pdf-report" class="p-6 bg-white text-sm max-w-[700px] mx-auto space-y-6">
-                ${isOffline ? `<div class="bg-amber-100 text-amber-800 text-xs font-bold p-2 text-center rounded-lg mb-2"><i class="fa-solid fa-wifi mr-1"></i> Esta auditoria está salva offline e aguarda conexão para ir à nuvem.</div>` : ''}
-                <div class="border-b-2 border-${c}-500 pb-3 flex justify-between items-center pdf-item-block">
-                    <div>
-                        <h2 class="font-bold text-xl uppercase">Auditoria ${passConfig.title} - GIGA</h2>
-                        <p class="text-blue-600 font-bold text-sm mt-0.5">Linha: ${a.line} | Auditoria: ${a.num}ª</p>
-                    </div>
-                    <div class="text-right text-xs text-slate-500">
-                        <p>Data: ${a.date}</p>
-                        <p>Auditor: ${a.auditor}</p>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 text-center pdf-item-block">
-                    <div>
-                        <span class="text-xs font-bold uppercase text-slate-500 block">Pontuação Obtida</span>
-                        <span class="text-lg font-black text-slate-900">${a.total} / 100</span>
-                    </div>
-                    <div>
-                        <span class="text-xs font-bold uppercase text-slate-500 block">Alvo (${a.num}ª Aud.)</span>
-                        <span class="text-lg font-black text-slate-900">${a.target} pts</span>
-                    </div>
-                    <div>
-                        <span class="text-xs font-bold uppercase text-slate-500 block">Rend. Alcançado</span>
-                        <span class="text-lg font-black ${isSuccess ? 'text-emerald-600' : 'text-blue-600'}">${a.yield}%</span>
-                    </div>
-                    <div>
-                        <span class="text-xs font-bold uppercase text-slate-500 block">Status do Alvo</span>
-                        <span class="text-xs font-black ${isSuccess ? 'text-emerald-600' : 'text-rose-600'} block mt-1">${isSuccess ? 'ATINGIDO' : 'NÃO ATINGIDO'}</span>
-                    </div>
-                </div>
-
-                <div class="bg-slate-100 border border-slate-200 rounded-lg p-3 text-xs text-slate-600 italic pdf-item-block">
-                    Rendimento = pontuação obtida ÷ alvo da auditoria. Rendimento alvo de referência: 85%.
-                </div>
-
-                <div class="space-y-3 pdf-item-block">
-                    <h3 class="font-bold text-xs uppercase text-slate-700 tracking-wider border-b pb-1">Pontuação por Categoria</h3>`;
-
-            for (let cat in a.catScores) {
-                const dataCat = a.catScores[cat];
-                const pctCat = dataCat.max > 0 ? Math.round((dataCat.score / dataCat.max) * 100) : 0;
-                html += `
-                    <div class="space-y-1">
-                        <div class="flex justify-between text-xs font-bold text-slate-800">
-                            <span>${cat}</span>
-                            <span>${dataCat.score} / ${dataCat.max} pts (${pctCat}%)</span>
-                        </div>
-                        <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
-                            <div class="bg-blue-600 h-2.5 rounded-full transition-all" style="width: ${pctCat}%"></div>
-                        </div>
-                    </div>`;
+            var html = '<div id="pdf-report" class="p-6 bg-white text-sm max-w-[720px] mx-auto space-y-6">';
+            if (isOffline) {
+                html += '<div class="bg-amber-100 text-amber-800 text-xs font-bold p-2 text-center rounded-lg mb-2"><i class="fa-solid fa-wifi mr-1"></i> Esta auditoria está salva offline e aguarda conexão para ir à nuvem.</div>';
             }
 
-            html += `</div>
-                <div class="space-y-6 pt-2">
-                    <h3 class="font-bold text-xs uppercase text-slate-700 tracking-wider border-b pb-1">Itens Avaliados por Categoria</h3>`;
+            html +=
+                '<div class="border-b-2 ' + theme.pdfBorder + ' pb-3 flex justify-between items-start gap-4 pdf-item-block">' +
+                    '<div>' +
+                        '<h2 class="font-bold text-xl uppercase">' + (mode5S ? 'Auditoria - 5S GIGA' : ('Auditoria ' + passConfig.title + ' - GIGA')) + '</h2>' +
+                        '<p class="' + theme.pdfText + ' font-bold text-sm mt-0.5">' +
+                            (mode5S ? ('Área: ' + escapeHtml(a.line) + ' | Responsável: ' + escapeHtml(a.responsavel_area || '-')) : ('Linha: ' + escapeHtml(a.line) + ' | Auditoria: ' + escapeHtml(a.num) + 'ª')) +
+                        '</p>' +
+                    '</div>' +
+                    '<div class="text-right text-xs text-slate-500">' +
+                        '<p><strong>Data:</strong> ' + escapeHtml(a.date) + '</p>' +
+                        '<p><strong>Auditor:</strong> ' + escapeHtml(a.auditor) + '</p>' +
+                    '</div>' +
+                '</div>';
 
-            let itemsByCategory = {};
-            a.items.forEach(i => {
+            if (mode5S && a.membros && a.membros.length > 0) {
+                html +=
+                    '<div class="bg-purple-50/60 border border-purple-200 rounded-xl overflow-hidden pdf-item-block">' +
+                        '<div class="bg-purple-100 px-4 py-1.5 font-bold text-xs text-purple-900 uppercase">Demais Membros da Auditoria</div>' +
+                        '<table class="w-full text-left text-xs">' +
+                            '<thead><tr class="border-b border-purple-200 text-purple-800"><th class="px-3 py-1.5">Matrícula</th><th class="px-3 py-1.5">Nome</th><th class="px-3 py-1.5">Cargo</th></tr></thead>' +
+                            '<tbody class="divide-y divide-purple-100">';
+                a.membros.forEach(function(m) {
+                    html += '<tr><td class="px-3 py-1.5 font-semibold">' + escapeHtml(m.mat || '-') + '</td><td class="px-3 py-1.5">' + escapeHtml(m.nome || '-') + '</td><td class="px-3 py-1.5 text-slate-600">' + escapeHtml(m.cargo || '-') + '</td></tr>';
+                });
+                html += '</tbody></table></div>';
+            }
+
+            html +=
+                '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 text-center pdf-item-block">' +
+                    '<div><span class="text-xs font-bold uppercase text-slate-500 block">Pontuação Obtida</span><span class="text-lg font-black text-slate-900">' + a.total + ' / ' + passConfig.maxTotal + '</span></div>' +
+                    '<div><span class="text-xs font-bold uppercase text-slate-500 block">' + (mode5S ? 'Pontuação Alvo' : ('Alvo (' + a.num + 'ª Aud.)')) + '</span><span class="text-lg font-black text-slate-900">' + (mode5S ? '90%' : (a.target + ' pts')) + '</span></div>' +
+                    '<div><span class="text-xs font-bold uppercase text-slate-500 block">' + (mode5S ? 'Resultado Final 5S' : 'Rend. Alcançado') + '</span><span class="text-lg font-black ' + (isSuccess ? 'text-emerald-600' : 'text-orange-600') + '">' + formatPct(a.yield, currentModalPass) + '</span></div>' +
+                    '<div><span class="text-xs font-bold uppercase text-slate-500 block">Status do Alvo</span><span class="text-xs font-black ' + (isSuccess ? 'text-emerald-600' : 'text-rose-600') + ' block mt-1">' + (isSuccess ? 'ATINGIDO' : 'NÃO ATINGIDO') + '</span></div>' +
+                '</div>' +
+                '<div class="bg-slate-100 border border-slate-200 rounded-lg p-3 text-xs text-slate-600 italic pdf-item-block">' +
+                    (mode5S ? 'Critérios 5S: Totalmente Atendido (5), Parcialmente Atendido (3), Não Atendido (0) × Peso (ALTO = 5, MÉDIO = 3). Pontuação Alvo: 90%.' : 'Rendimento = pontuação obtida ÷ alvo da auditoria. Rendimento alvo de referência: 85%.') +
+                '</div>' +
+                '<div class="space-y-3 pdf-item-block">' +
+                    '<h3 class="font-bold text-xs uppercase text-slate-700 tracking-wider border-b pb-1">' + (mode5S ? 'Desempenho por Senso' : 'Pontuação por Categoria') + '</h3>';
+
+            var orderedCats = getOrderedCategories(currentModalPass, a.catScores);
+            orderedCats.forEach(function(cat) {
+                var dataCat = a.catScores[cat];
+                var pctCat = dataCat.max > 0 ? Math.round((dataCat.score / dataCat.max) * 100) : 0;
+                html +=
+                    '<div class="space-y-1">' +
+                        '<div class="flex justify-between text-xs font-bold text-slate-800">' +
+                            '<span>' + escapeHtml(cat) + '</span>' +
+                            '<span>' + dataCat.score + ' / ' + dataCat.max + ' pts (' + pctCat + '%)</span>' +
+                        '</div>' +
+                        '<div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">' +
+                            '<div class="' + theme.bar + ' h-2.5 rounded-full transition-all" style="width: ' + pctCat + '%"></div>' +
+                        '</div>' +
+                    '</div>';
+            });
+
+            html += '</div><div class="space-y-6 pt-2"><h3 class="font-bold text-xs uppercase text-slate-700 tracking-wider border-b pb-1">' + (mode5S ? 'Avaliação dos 5 Sensos' : 'Itens Avaliados por Categoria') + '</h3>';
+
+            var itemsByCategory = {};
+            a.items.forEach(function(i) {
                 if (!itemsByCategory[i.cat]) itemsByCategory[i.cat] = [];
                 itemsByCategory[i.cat].push(i);
             });
 
-            for (let catName in itemsByCategory) {
-                html += `
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden pdf-item-block">
-                        <div class="bg-slate-200 px-4 py-2 font-bold text-xs text-slate-800 uppercase border-b border-slate-300">
-                            ${catName}
-                        </div>
-                        <div class="divide-y divide-slate-200">`;
+            var orderedItemCats = getOrderedCategories(currentModalPass, itemsByCategory);
+            orderedItemCats.forEach(function(catName) {
+                html +=
+                    '<div class="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden pdf-item-block">' +
+                        '<div class="bg-slate-200 px-4 py-2 font-bold text-xs text-slate-800 uppercase border-b border-slate-300">' + escapeHtml(catName) + '</div>' +
+                        '<div class="divide-y divide-slate-200">';
 
-                itemsByCategory[catName].forEach(i => {
-                    let scoreBadgeClass = "bg-amber-100 text-amber-800 border-amber-300";
+                itemsByCategory[catName].forEach(function(i) {
+                    var scoreBadgeClass = "bg-amber-100 text-amber-800 border-amber-300";
                     if (i.score === 0) scoreBadgeClass = "bg-rose-100 text-rose-800 border-rose-300";
                     else if (i.score === i.max) scoreBadgeClass = "bg-emerald-100 text-emerald-800 border-emerald-300";
 
-                    html += `
-                        <div class="p-3 space-y-1">
-                            <div class="flex justify-between items-center text-xs">
-                                <span class="font-medium text-slate-900 w-4/5">${i.id}. ${i.text}</span>
-                                <span class="px-2.5 py-1 rounded-full font-bold border ${scoreBadgeClass}">
-                                    ${i.score} / ${i.max} pts
-                                </span>
-                            </div>
-                            ${i.obs ? `<p class="text-xs text-slate-500 italic mt-1">Obs: ${i.obs}</p>` : ''}
-                            ${i.img ? `<img src="${i.img}" class="h-20 mt-2 rounded border">` : ''}
-                        </div>`;
+                    var critTag = (mode5S && i.criticidade)
+                        ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded mr-1.5 ' + (i.criticidade === 'ALTO' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700') + '">' + i.criticidade + '</span>'
+                        : '';
+                    var badgeLabel = (mode5S && i.nota !== undefined)
+                        ? ('Nota ' + i.nota + ' • ' + i.score + ' / ' + i.max + ' pts')
+                        : (i.score + ' / ' + i.max + ' pts');
+
+                    html +=
+                        '<div class="p-3 space-y-1">' +
+                            '<div class="flex justify-between items-center gap-2 text-xs">' +
+                                '<span class="font-medium text-slate-900 flex-grow">' + critTag + i.id + '. ' + escapeHtml(i.text) + '</span>' +
+                                '<span class="px-2.5 py-1 rounded-full font-bold border shrink-0 ' + scoreBadgeClass + '">' + badgeLabel + '</span>' +
+                            '</div>' +
+                            (i.obs ? ('<p class="text-xs text-slate-600 italic mt-1">Obs: ' + escapeHtml(i.obs) + '</p>') : '') +
+                            (i.img ? ('<img src="' + i.img + '" class="h-24 mt-2 rounded border">') : '') +
+                        '</div>';
                 });
-                html += `</div></div>`;
+                html += '</div></div>';
+            });
+
+            if (mode5S) {
+                var res = a.resumo_geral || {};
+                var hasAnySummary = res.nao_conformidades || res.observacoes || res.sugestoes || res.pontos_fortes;
+                if (hasAnySummary) {
+                    html +=
+                        '<div class="space-y-3 pt-2 pdf-item-block">' +
+                            '<h3 class="font-bold text-xs uppercase text-purple-900 tracking-wider border-b border-purple-200 pb-1">Resumo Geral do Relatório de Auditoria da Área</h3>' +
+                            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">' +
+                                (res.nao_conformidades ? ('<div class="bg-rose-50 border border-rose-200 rounded-lg p-3"><strong class="block text-rose-800 uppercase mb-1">Não Conformidades</strong><p class="text-slate-700 whitespace-pre-line">' + escapeHtml(res.nao_conformidades) + '</p></div>') : '') +
+                                (res.observacoes ? ('<div class="bg-slate-50 border border-slate-200 rounded-lg p-3"><strong class="block text-slate-700 uppercase mb-1">Observações</strong><p class="text-slate-700 whitespace-pre-line">' + escapeHtml(res.observacoes) + '</p></div>') : '') +
+                                (res.sugestoes ? ('<div class="bg-blue-50 border border-blue-200 rounded-lg p-3"><strong class="block text-blue-800 uppercase mb-1">Sugestões</strong><p class="text-slate-700 whitespace-pre-line">' + escapeHtml(res.sugestoes) + '</p></div>') : '') +
+                                (res.pontos_fortes ? ('<div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3"><strong class="block text-emerald-800 uppercase mb-1">Pontos Fortes</strong><p class="text-slate-700 whitespace-pre-line">' + escapeHtml(res.pontos_fortes) + '</p></div>') : '') +
+                            '</div>' +
+                        '</div>';
+                }
             }
-            html += `</div></div>`;
+
+            html += '</div></div>';
 
             document.getElementById("modal-content").innerHTML = html;
-            document.getElementById("modal-header").className = `p-4 bg-${c}-900 text-white flex justify-between items-center sticky top-0 z-10`;
-            document.getElementById("audit-modal").classList.remove("hidden");
+            document.getElementById("modal-header").className = theme.modalHeader;
+            setHidden("audit-modal", false, "flex");
         }
 
-        function closeModal() { document.getElementById("audit-modal").classList.add("hidden"); }
+        function closeModal() {
+            setHidden("audit-modal", true);
+        }
         
         async function delAudit(id) {
-            if(confirm("Tem certeza que deseja excluir esta auditoria do banco de dados?")) {
-                if (String(id).startsWith('offline_')) {
-                    let offlineList = JSON.parse(localStorage.getItem('giga_offline_audits') || '[]');
-                    offlineList = offlineList.filter(a => a.id !== id);
-                    localStorage.setItem('giga_offline_audits', JSON.stringify(offlineList));
+            if (confirm("Tem certeza que deseja excluir esta auditoria do banco de dados?")) {
+                if (String(id).indexOf('offline_') === 0) {
+                    var offlineList = safeGetOfflineAudits();
+                    offlineList = offlineList.filter(function(a) { return a.id !== id; });
+                    safeSetOfflineAudits(offlineList);
                     renderDashboard();
                 } else {
                     try {
+                        if (!db) initFirebaseSafe();
+                        if (!db) throw new Error("Sem conexão com o Firebase.");
                         await db.collection('auditorias_giga').doc(id).delete();
                         renderDashboard();
                     } catch (error) {
@@ -1039,12 +1695,16 @@
 
         function getPdfFilename() {
             if (!currentModalAudit) return "Auditoria.pdf";
-            const lineFormatted = currentModalAudit.line.replace(/\s+/g, '_');
-            return `Auditoria_Passo_${currentModalPass}_${lineFormatted}_${currentModalAudit.num}ª.pdf`;
+            var lineFormatted = currentModalAudit.line.replace(/\s+/g, '_');
+            if (is5S(currentModalPass)) {
+                var dateClean = (currentModalAudit.date || '').split(' ')[0].replace(/\//g, '-');
+                return "Auditoria_5S_" + lineFormatted + "_" + dateClean + ".pdf";
+            }
+            return "Auditoria_Passo_" + currentModalPass + "_" + lineFormatted + "_" + currentModalAudit.num + "ª.pdf";
         }
 
         function exportModalPDF() {
-            const element = document.getElementById("pdf-report");
+            var element = document.getElementById("pdf-report");
             html2pdf().from(element).set({
                 margin: [5, 5, 5, 5], 
                 filename: getPdfFilename(), 
@@ -1055,12 +1715,14 @@
         }
 
         async function sharePDFFile() {
-            if(!currentModalAudit) return;
-            const element = document.getElementById("pdf-report");
-            const filename = getPdfFilename();
+            if (!currentModalAudit) return;
+            var element = document.getElementById("pdf-report");
+            var filename = getPdfFilename();
+            var mode5S = is5S(currentModalPass);
+            var targetYield = auditData[currentModalPass].targetYield;
 
             try {
-                const worker = html2pdf().from(element).set({
+                var worker = html2pdf().from(element).set({
                     margin: [5, 5, 5, 5], 
                     filename: filename, 
                     image: { type: 'jpeg', quality: 0.98 },
@@ -1068,17 +1730,25 @@
                     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
                 });
 
-                const pdfBlob = await worker.outputPdf('blob');
-                const file = new File([pdfBlob], filename, { type: 'application/pdf' });
+                var pdfBlob = await worker.outputPdf('blob');
+                var file = new File([pdfBlob], filename, { type: 'application/pdf' });
 
                 if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                    const isSuccess = currentModalAudit.yield >= 85;
-                    const statusText = isSuccess ? 'Atendido' : 'Não atendido';
-                    const dataApenas = currentModalAudit.date.split(' ')[0];
+                    var isSuccess = currentModalAudit.yield >= targetYield;
+                    var statusText = isSuccess ? 'Atendido' : 'Não atendido';
+                    var dataApenas = (currentModalAudit.date || '').split(' ')[0];
+
+                    var shareTitle = mode5S
+                        ? ("Relatório - Auditoria 5S " + currentModalAudit.line)
+                        : ("Relatório - Auditoria " + currentModalAudit.line + " - Passo " + currentModalPass);
+
+                    var shareText = mode5S
+                        ? ("Segue em anexo o relatório da auditoria 5S realizada na área " + currentModalAudit.line + " no dia " + dataApenas + ".\nResponsável: " + currentModalAudit.responsavel_area + "\nPontuação: " + currentModalAudit.total + " / 325 pontos\nResultado Final: " + formatPct(currentModalAudit.yield, '5S') + " (Meta: 90%)\nStatus: " + statusText)
+                        : ("Segue em anexo o relatório da auditoria de passo " + currentModalPass + " realizada na linha " + currentModalAudit.line + " no dia " + dataApenas + ".\nResultado: " + currentModalAudit.total + " pontos\nPontuação alvo: " + currentModalAudit.target + " pontos\nRendimento: " + currentModalAudit.yield + "%\nStatus: " + statusText);
 
                     await navigator.share({
-                        title: `Relatório - Auditoria ${currentModalAudit.line} - Passo ${currentModalPass}`,
-                        text: `Segue em anexo o relatório da auditoria de passo ${currentModalPass} realizada na linha ${currentModalAudit.line} no dia ${dataApenas}.\nResultado: ${currentModalAudit.total} pontos\nPontuação alvo: ${currentModalAudit.target} pontos\nRendimento: ${currentModalAudit.yield}%\nStatus: ${statusText}`,
+                        title: shareTitle,
+                        text: shareText,
                         files: [file]
                     });
                 } else {
@@ -1091,43 +1761,68 @@
         }
 
         function generateText() {
-            const a = currentModalAudit;
-            const passTitle = auditData[currentModalPass].title;
-            const isSuccess = a.yield >= 85;
-            
-            let statusText = isSuccess ? `ATINGIDO (≥ 85%) ✅` : `NÃO ATINGIDO (< 85%) ❌`;
+            var a = currentModalAudit;
+            var mode5S = is5S(currentModalPass);
+            var passConfig = auditData[currentModalPass];
+            var isSuccess = a.yield >= passConfig.targetYield;
 
-            let text = `📊 *RELATÓRIO DE AUDITORIA GIGA - ${passTitle}*\n\n`;
-            text += `🏭 *Linha/Área:* ${a.line}\n`;
-            text += `🔢 *Auditoria:* ${a.num}ª Auditoria\n`;
-            text += `👤 *Auditor:* ${a.auditor}\n`;
-            text += `📅 *Data:* ${a.date}\n\n`;
-            text += `⭐ *Pontuação:* ${a.total} pts (Alvo: ${a.target} pts)\n`;
-            text += `📈 *Rendimento:* ${a.yield}%\n`;
-            text += `🎯 *Status:* ${statusText}\n\n`;
-            text += `📋 *Por Categoria:*\n`;
+            var statusText = isSuccess
+                ? ("ATINGIDO (≥ " + passConfig.targetYield + "%) ✅")
+                : ("NÃO ATINGIDO (< " + passConfig.targetYield + "%) ❌");
 
-            for (let cat in a.catScores) {
-                const dataCat = a.catScores[cat];
-                const pctCat = dataCat.max > 0 ? Math.round((dataCat.score / dataCat.max) * 100) : 0;
-                text += `- ${cat}: ${dataCat.score}/${dataCat.max} pts (${pctCat}%)\n`;
+            var text = mode5S
+                ? "📊 *RELATÓRIO DE AUDITORIA 5S - GIGA*\n\n"
+                : ("📊 *RELATÓRIO DE AUDITORIA GIGA - " + passConfig.title + "*\n\n");
+
+            text += "🏭 *Linha/Área:* " + a.line + "\n";
+            if (mode5S) {
+                text += "👔 *Responsável:* " + (a.responsavel_area || '-') + "\n";
+            } else {
+                text += "🔢 *Auditoria:* " + a.num + "ª Auditoria\n";
+            }
+            text += "👤 *Auditor:* " + a.auditor + "\n";
+            text += "📅 *Data:* " + a.date + "\n\n";
+
+            if (mode5S) {
+                text += "⭐ *Pontuação:* " + a.total + " / 325 pts\n";
+                text += "📈 *Resultado Final:* " + formatPct(a.yield, '5S') + " (Alvo: 90%)\n";
+            } else {
+                text += "⭐ *Pontuação:* " + a.total + " pts (Alvo: " + a.target + " pts)\n";
+                text += "📈 *Rendimento:* " + a.yield + "%\n";
+            }
+            text += "🎯 *Status:* " + statusText + "\n\n";
+            text += "📋 *" + (mode5S ? 'Por Senso' : 'Por Categoria') + ":*\n";
+
+            var orderedCats = getOrderedCategories(currentModalPass, a.catScores);
+            orderedCats.forEach(function(cat) {
+                var dataCat = a.catScores[cat];
+                var pctCat = dataCat.max > 0 ? Math.round((dataCat.score / dataCat.max) * 100) : 0;
+                text += "- " + cat + ": " + dataCat.score + "/" + dataCat.max + " pts (" + pctCat + "%)\n";
+            });
+
+            if (mode5S && a.resumo_geral) {
+                if (a.resumo_geral.nao_conformidades) text += "\n⚠️ *Não Conformidades:*\n" + a.resumo_geral.nao_conformidades + "\n";
+                if (a.resumo_geral.pontos_fortes) text += "\n🌟 *Pontos Fortes:*\n" + a.resumo_geral.pontos_fortes + "\n";
+                if (a.resumo_geral.sugestoes) text += "\n💡 *Sugestões:*\n" + a.resumo_geral.sugestoes + "\n";
             }
 
             return text.trim();
         }
 
-        function shareWhatsApp() { window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(generateText())}`); }
+        function shareWhatsApp() {
+            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(generateText()));
+        }
         
         function copyTextReport() {
-            const text = generateText();
+            var text = generateText();
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(() => { alert("Relatório copiado com sucesso!"); })
-                .catch(() => { fallbackCopyText(text); });
+                navigator.clipboard.writeText(text).then(function() { alert("Relatório copiado com sucesso!"); })
+                .catch(function() { fallbackCopyText(text); });
             } else { fallbackCopyText(text); }
         }
 
         function fallbackCopyText(text) {
-            const textarea = document.createElement("textarea");
+            var textarea = document.createElement("textarea");
             textarea.value = text;
             textarea.style.position = "fixed";
             textarea.style.opacity = "0";
@@ -1140,6 +1835,30 @@
             } catch (err) { alert("Erro ao tentar copiar o texto."); }
             document.body.removeChild(textarea);
         }
+
+        // Registro explícito no escopo global para compatibilidade total em navegadores mobile
+        window.openApp = openApp;
+        window.closeApp = closeApp;
+        window.switchTab = switchTab;
+        window.add5SMemberRow = add5SMemberRow;
+        window.select5SScore = select5SScore;
+        window.calcLive = calcLive;
+        window.updateTargetScoreInfo = updateTargetScoreInfo;
+        window.openImageModal = openImageModal;
+        window.closeImageSourceModal = closeImageSourceModal;
+        window.chooseImageSource = chooseImageSource;
+        window.attachImg = attachImg;
+        window.triggerSave = triggerSave;
+        window.cancelEdit = cancelEdit;
+        window.editAudit = editAudit;
+        window.renderDashboard = renderDashboard;
+        window.viewAudit = viewAudit;
+        window.closeModal = closeModal;
+        window.delAudit = delAudit;
+        window.exportModalPDF = exportModalPDF;
+        window.sharePDFFile = sharePDFFile;
+        window.shareWhatsApp = shareWhatsApp;
+        window.copyTextReport = copyTextReport;
     </script>
 </body>
 </html>
